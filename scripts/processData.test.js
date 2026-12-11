@@ -162,12 +162,13 @@ test("shows only Android versions already EOL or due within 365 days in platform
   assert.deepEqual(result.androidPlatformSupport.map((item) => item.osVersion), ["Android 13", "Android 14"]);
 });
 
-test("normalizes AndroidPlus 8.1.0 to Android 8.1 EOL and omits unknown OS devices", () => {
+test("normalizes AndroidPlus and keeps devices with unreported OS data in explicit totals", () => {
   const result = processData({
     devices: [
       { platform: "AndroidPlus", osVersion: "8.1.0", manufacturer: "DeviceCo", model: "Legacy" },
       { platform: "Unknown", osVersion: "14", manufacturer: "HiddenCo", model: "Hidden" },
-      { platform: "Android", osVersion: "Unknown", manufacturer: "HiddenCo", model: "Unknown OS" }
+      { platform: "Android", osVersion: "Unknown", manufacturer: "HiddenCo", model: "Unknown OS" },
+      { platform: "Android", osVersion: "14", manufacturer: "", model: "" }
     ],
     advisories: [],
     productLifecycle: [],
@@ -175,12 +176,48 @@ test("normalizes AndroidPlus 8.1.0 to Android 8.1 EOL and omits unknown OS devic
     config
   });
 
-  assert.equal(result.deviceCount, 3);
-  assert.deepEqual(result.deviceSummary, { "Android 8.1": 1 });
-  assert.deepEqual(result.manufacturerSummary, { DeviceCo: 1 });
-  assert.equal(result.deviceOsLifecycle.length, 1);
-  assert.equal(result.deviceOsLifecycle[0].osVersion, "Android 8.1");
-  assert.equal(result.deviceOsLifecycle[0].statusCode, "eol");
-  assert.equal(result.deviceOsLifecycle[0].endOfSupport, "2021-01-10");
+  assert.equal(result.deviceCount, 4);
+  assert.deepEqual(result.deviceSummary, { "Android 8.1": 1, "Android 14": 1, "Unknown / Unreported": 2 });
+  assert.deepEqual(result.manufacturerSummary, { Deviceco: 1, Hiddenco: 2, "Unknown / Unreported": 1 });
+  assert.deepEqual(result.modelSummary, { Legacy: 1, Hidden: 1, "Unknown OS": 1, "Unknown / Unreported": 1 });
+  assert.equal(result.deviceOsLifecycle.length, 3);
+  const legacy = result.deviceOsLifecycle.find((item) => item.osVersion === "Android 8.1");
+  assert.equal(legacy.statusCode, "eol");
+  assert.equal(legacy.endOfSupport, "2021-01-10");
+  assert.equal(result.deviceOsLifecycle.find((item) => item.osVersion === "Unknown / Unreported").deviceCount, 2);
   assert.deepEqual(result.androidPlatformSupport.map((item) => item.endOfSupport), ["2021-01-10"]);
+  assert.equal(Object.values(result.deviceSummary).reduce((sum, count) => sum + count, 0), result.deviceCount);
+  assert.equal(Object.values(result.manufacturerSummary).reduce((sum, count) => sum + count, 0), result.deviceCount);
+  assert.equal(Object.values(result.modelSummary).reduce((sum, count) => sum + count, 0), result.deviceCount);
+  assert.equal(result.modelBreakdown.reduce((sum, item) => sum + item.deviceCount, 0), result.deviceCount);
+  assert.equal(Object.values(result.fleetLifecycleSummary).reduce((sum, count) => sum + count, 0), result.deviceCount);
+});
+
+test("maps Android 14 through 16 to active supported with an unreported end date", () => {
+  const result = processData({
+    devices: ["14", "15", "16"].map((osVersion) => ({
+      platform: "Android", osVersion, manufacturer: "Samsung", model: `Device ${osVersion}`
+    })),
+    advisories: [],
+    productLifecycle: [],
+    osLifecycle: { android: [] },
+    config: { ...config, androidActiveVersions: ["14", "15", "16"] }
+  });
+
+  assert.deepEqual(result.deviceOsLifecycle.map(({ status, endOfSupport }) => [status, endOfSupport]), [
+    ["Active / Supported", "TBC"],
+    ["Active / Supported", "TBC"],
+    ["Active / Supported", "TBC"]
+  ]);
+});
+
+test("normalizes manufacturer casing and explains EOL action when no threats match", () => {
+  const result = processData({
+    ...oneDevice(-2),
+    devices: [{ platform: "Android", osVersion: "14", manufacturer: "samsung", model: "Tablet" }],
+    osLifecycle: { android: [{ cycle: "14", eol: "2020-01-01" }] }
+  });
+
+  assert.deepEqual(result.manufacturerSummary, { Samsung: 1 });
+  assert.equal(result.overallSummary, "1 device is running an End-of-Life Android version.");
 });
