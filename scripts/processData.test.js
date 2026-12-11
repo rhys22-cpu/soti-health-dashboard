@@ -39,14 +39,14 @@ test("marks expired support as EOL and counts every affected device", () => {
   assert.equal(result.overallStatus, "red");
 });
 
-test("treats OS lifecycle data without an end-of-support date as supported and TBC", () => {
+test("treats known OS lifecycle data without an end date as supported without labeling it TBC", () => {
   const result = processData({
     ...oneDevice(365),
     osLifecycle: { android: [{ cycle: "14" }] }
   });
   assert.equal(result.deviceOsLifecycle[0].status, "Supported");
   assert.equal(result.deviceOsLifecycle[0].statusCode, "supported");
-  assert.equal(result.deviceOsLifecycle[0].endOfSupport, "TBC");
+  assert.equal(result.deviceOsLifecycle[0].endOfSupport, "Not announced");
   assert.equal(result.overallStatus, "green");
 });
 
@@ -185,6 +185,7 @@ test("normalizes AndroidPlus and keeps devices with unreported OS data in explic
   assert.equal(legacy.statusCode, "eol");
   assert.equal(legacy.endOfSupport, "2021-01-10");
   assert.equal(result.deviceOsLifecycle.find((item) => item.osVersion === "Unknown / Unreported").deviceCount, 2);
+  assert.equal(result.deviceOsLifecycle.find((item) => item.osVersion === "Unknown / Unreported").endOfSupport, "TBC");
   assert.deepEqual(result.androidPlatformSupport.map((item) => item.endOfSupport), ["2021-01-10"]);
   assert.equal(Object.values(result.deviceSummary).reduce((sum, count) => sum + count, 0), result.deviceCount);
   assert.equal(Object.values(result.manufacturerSummary).reduce((sum, count) => sum + count, 0), result.deviceCount);
@@ -193,7 +194,7 @@ test("normalizes AndroidPlus and keeps devices with unreported OS data in explic
   assert.equal(Object.values(result.fleetLifecycleSummary).reduce((sum, count) => sum + count, 0), result.deviceCount);
 });
 
-test("maps Android 14 through 16 to active supported with an unreported end date", () => {
+test("maps Android 14 through 16 to active support dates without changing their supported status", () => {
   const result = processData({
     devices: ["14", "15", "16"].map((osVersion) => ({
       platform: "Android", osVersion, manufacturer: "Samsung", model: `Device ${osVersion}`
@@ -201,13 +202,47 @@ test("maps Android 14 through 16 to active supported with an unreported end date
     advisories: [],
     productLifecycle: [],
     osLifecycle: { android: [] },
-    config: { ...config, androidActiveVersions: ["14", "15", "16"] }
+    config: {
+      ...config,
+      androidActiveVersions: ["14", "15", "16"],
+      androidLifecycleOverrides: {
+        "14": { endOfSupport: "Oct 2026 (OEM Extended)", status: "Active / Supported", statusCode: "supported" },
+        "15": { endOfSupport: "Oct 2027", status: "Active / Supported", statusCode: "supported" },
+        "16": { endOfSupport: "Oct 2028", status: "Active / Supported", statusCode: "supported" }
+      }
+    }
   });
 
   assert.deepEqual(result.deviceOsLifecycle.map(({ status, endOfSupport }) => [status, endOfSupport]), [
-    ["Active / Supported", "TBC"],
-    ["Active / Supported", "TBC"],
-    ["Active / Supported", "TBC"]
+    ["Active / Supported", "Oct 2026 (OEM Extended)"],
+    ["Active / Supported", "Oct 2027"],
+    ["Active / Supported", "Oct 2028"]
+  ]);
+});
+
+test("aggregates duplicate hardware models with per-OS lifecycle counts", () => {
+  const result = processData({
+    devices: [
+      { platform: "Android", osVersion: "14", manufacturer: "Zebra Technologies", model: "TC22" },
+      { platform: "Android", osVersion: "14", manufacturer: "Zebra Technologies", model: "TC22" },
+      { platform: "Android", osVersion: "15", manufacturer: "Zebra Technologies", model: "TC22" },
+      { platform: "Android", osVersion: "13", manufacturer: "Zebra Technologies", model: "TC22" }
+    ],
+    advisories: [],
+    productLifecycle: [],
+    osLifecycle: { android: [{ cycle: "13", eol: "2026-03-02" }] },
+    config
+  });
+  const tc22 = result.modelBreakdown.find((item) => item.model === "TC22");
+
+  assert.equal(result.modelBreakdown.length, 1);
+  assert.equal(tc22.deviceCount, 4);
+  assert.deepEqual(tc22.osBreakdown.map(({ osVersion, deviceCount, lifecycleStatusCode }) => [
+    osVersion, deviceCount, lifecycleStatusCode
+  ]), [
+    ["Android 14", 2, "supported"],
+    ["Android 15", 1, "supported"],
+    ["Android 13", 1, "eol"]
   ]);
 });
 
