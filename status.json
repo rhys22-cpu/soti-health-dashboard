@@ -1,16 +1,265 @@
 {
-  "overallStatus": "unknown",
-  "overallSummary": "No scan has completed yet. Configure the GitHub Actions secrets and run the workflow.",
-  "lastChecked": null,
-  "deviceCount": 0,
+  "overallStatus": "red",
+  "overallSummary": "No active SOTI threats match MobiControl Server 2025.1.5.1036.",
+  "lastChecked": "2026-12-11T16:34:55.588Z",
+  "deviceCount": 17526,
   "mobiControlVersion": "2025.1.5.1036",
   "vulnerabilities": [],
-  "productLifecycle": [],
-  "deviceSummary": {},
-  "manufacturerSummary": {},
-  "modelSummary": {},
-  "deviceOsLifecycle": [],
-  "eolDevices": [],
-  "eolDeviceCount": 0,
-  "sources": {}
+  "productLifecycle": [
+    {
+      "productName": "SOTI MobiControl",
+      "version": "4.1",
+      "endOfMainstreamSupport": "",
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    },
+    {
+      "productName": "SOTI MobiControl",
+      "version": "4.2",
+      "endOfMainstreamSupport": "",
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    },
+    {
+      "productName": "SOTI MobiControl",
+      "version": "15.6",
+      "endOfMainstreamSupport": "",
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    },
+    {
+      "productName": "SOTI MobiControl",
+      "version": "15.6",
+      "endOfMainstreamSupport": "",
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    },
+    {
+      "productName": "SOTI MobiControl",
+      "version": "15.4.3",
+      "endOfMainstreamSupport": "",
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    },
+    {
+      "productName": "SOTI MobiControl",
+      "version": "14.5",
+      "endOfMainstreamSupport": "",
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    }
+  ],
+  "deviceSummary": {
+    "AndroidPlus 7.0": 1450,
+    "AndroidPlus 11": 5682,
+    "AndroidPlus 9": 1686,
+    "AndroidPlus 8.1.0": 830,
+    "AndroidPlus 14": 6798,
+    "AndroidPlus 10": 946,
+    "AndroidPlus 12": 90,
+    "AndroidPlus 13": 5,
+    "AndroidPlus Unknown": 16,
+    "AndroidPlus 15": 6,
+    "AndroidPlus 16": 17
+  },
+  "manufacturerSummary": {
+    "samsung": 4959,
+    "Zebra Technologies": 12551,
+    "Unknown": 16
+  },
+  "modelSummary": {
+    "SM-T580": 2248,
+    "SM-T545": 2482,
+    "SM-T505": 137,
+    "TC22": 6792,
+    "SM-G525F": 6,
+    "EC50": 4649,
+    "TC51": 30,
+    "EC55": 159,
+    "Unknown": 16,
+    "ET401": 3,
+    "SM-A176B": 18,
+    "MC93": 911,
+    "SM-T515": 68,
+    "TC56": 2,
+    "WT6400": 5
+  },
+  "deviceOsLifecycle": [
+    {
+      "osVersion": "AndroidPlus 7.0",
+      "deviceCount": 1450,
+      "endOfSupport": "2019-10-01",
+      "status": "End of Life",
+      "statusCode": "eol",
+      "daysRemaining": -2628
+    },
+    {
+      "osVersion": "AndroidPlus 8.1.0",
+      "deviceCount": 830,
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    },
+    {
+      "osVersion": "AndroidPlus 9",
+      "deviceCount": 1686,
+      "endOfSupport": "2022-01-01",
+      "status": "End of Life",
+      "statusCode": "eol",
+      "daysRemaining": -1805
+    },
+    {
+      "osVersion": "AndroidPlus 10",
+      "deviceCount": 946,
+      "endOfSupport": "2023-03-06",
+      "status": "End of Life",
+      "statusCode": "eol",
+      "daysRemaining": -1376
+    },
+    {
+      "osVersion": "AndroidPlus 11",
+      "deviceCount": 5682,
+      "endOfSupport": "2024-02-05",
+      "status": "End of Life",
+      "statusCode": "eol",
+      "daysRemaining": -1040
+    },
+    {
+      "osVersion": "AndroidPlus 12",
+      "deviceCount": 90,
+      "endOfSupport": "2025-03-03",
+      "status": "End of Life",
+      "statusCode": "eol",
+      "daysRemaining": -648
+    },
+    {
+      "osVersion": "AndroidPlus 13",
+      "deviceCount": 5,
+      "endOfSupport": "2026-03-02",
+      "status": "End of Life",
+      "statusCode": "eol",
+      "daysRemaining": -284
+    },
+    {
+      "osVersion": "AndroidPlus 14",
+      "deviceCount": 6798,
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    },
+    {
+      "osVersion": "AndroidPlus 15",
+      "deviceCount": 6,
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    },
+    {
+      "osVersion": "AndroidPlus 16",
+      "deviceCount": 17,
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    },
+    {
+      "osVersion": "AndroidPlus Unknown",
+      "deviceCount": 16,
+      "endOfSupport": "",
+      "status": "Unknown",
+      "statusCode": "unknown",
+      "daysRemaining": null
+    }
+  ],
+  "eolDevices": [
+    {
+      "osVersion": "AndroidPlus 7.0",
+      "deviceCount": 1450,
+      "status": "End of Life",
+      "statusCode": "eol",
+      "endOfSupport": "2019-10-01",
+      "daysRemaining": -2628
+    },
+    {
+      "osVersion": "AndroidPlus 9",
+      "deviceCount": 1686,
+      "status": "End of Life",
+      "statusCode": "eol",
+      "endOfSupport": "2022-01-01",
+      "daysRemaining": -1805
+    },
+    {
+      "osVersion": "AndroidPlus 10",
+      "deviceCount": 946,
+      "status": "End of Life",
+      "statusCode": "eol",
+      "endOfSupport": "2023-03-06",
+      "daysRemaining": -1376
+    },
+    {
+      "osVersion": "AndroidPlus 11",
+      "deviceCount": 5682,
+      "status": "End of Life",
+      "statusCode": "eol",
+      "endOfSupport": "2024-02-05",
+      "daysRemaining": -1040
+    },
+    {
+      "osVersion": "AndroidPlus 12",
+      "deviceCount": 90,
+      "status": "End of Life",
+      "statusCode": "eol",
+      "endOfSupport": "2025-03-03",
+      "daysRemaining": -648
+    },
+    {
+      "osVersion": "AndroidPlus 13",
+      "deviceCount": 5,
+      "status": "End of Life",
+      "statusCode": "eol",
+      "endOfSupport": "2026-03-02",
+      "daysRemaining": -284
+    }
+  ],
+  "eolDeviceCount": 9859,
+  "sources": {
+    "inventory": {
+      "status": "partial",
+      "error": null,
+      "deviceCount": 17526,
+      "mappingWarnings": [
+        "Some devices have no value for osVersion (matched OSVersion).",
+        "Some devices have no value for agentVersion (matched AgentVersion).",
+        "Some devices have no value for manufacturer (matched Manufacturer).",
+        "Some devices have no value for model (matched Model)."
+      ]
+    },
+    "securityNotifications": {
+      "status": "ok",
+      "error": null
+    },
+    "productLifecycle": {
+      "status": "ok",
+      "error": null
+    },
+    "deviceOsLifecycle": {
+      "status": "partial",
+      "error": null
+    }
+  }
 }
