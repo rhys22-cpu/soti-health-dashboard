@@ -29,6 +29,17 @@ function versionCycle(version, cycles) {
   return cycles.find((entry) => normalizeVersion(entry.cycle) === major || normalizeVersion(entry.cycle) === normalizeVersion(version));
 }
 
+function canonicalPlatform(value) {
+  return String(value || "").replace(/[^a-z0-9]/gi, "").toLowerCase() === "androidplus"
+    ? "Android"
+    : String(value || "").trim();
+}
+
+function isKnownOsValue(value) {
+  return Boolean(String(value || "").trim())
+    && !/^(unknown|n\/a|not available|not reported|none)$/i.test(String(value).trim());
+}
+
 export const MOBICONTROL_SERVER_VERSION = "2025.1.5.1036";
 
 function isActiveThreat(advisory) {
@@ -111,14 +122,22 @@ export function processData({
 }) {
   const now = new Date();
   const thresholds = config.thresholds;
+  const knownOsDevices = devices
+    .map((device) => {
+      const platform = canonicalPlatform(device.platform);
+      const rawVersion = String(device.osVersion || "").trim();
+      const osVersion = platform === "Android" && /^8\.1\.0$/i.test(rawVersion) ? "8.1" : rawVersion;
+      return { ...device, platform, osVersion };
+    })
+    .filter((device) => isKnownOsValue(device.platform) && isKnownOsValue(device.osVersion));
   const countBy = (values) => values.reduce((counts, value) => {
     const key = value || "Unknown";
     counts[key] = (counts[key] || 0) + 1;
     return counts;
   }, {});
-  const deviceSummary = countBy(devices.map((device) => `${device.platform} ${device.osVersion}`));
-  const manufacturerSummary = countBy(devices.map((device) => device.manufacturer));
-  const modelSummary = countBy(devices.map((device) => device.model));
+  const deviceSummary = countBy(knownOsDevices.map((device) => `${device.platform} ${device.osVersion}`));
+  const manufacturerSummary = countBy(knownOsDevices.map((device) => device.manufacturer));
+  const modelSummary = countBy(knownOsDevices.map((device) => device.model));
 
   const productRows = productLifecycle.map((product) => {
     const state = lifecycleState(product.endOfSupport, thresholds, now);
@@ -127,7 +146,7 @@ export function processData({
   const relevantAdvisories = filterRelevantActiveThreats(advisories);
 
   const osCounts = new Map();
-  for (const device of devices) {
+  for (const device of knownOsDevices) {
     const key = `${device.platform} ${device.osVersion}`;
     const current = osCounts.get(key) || { osVersion: key, deviceCount: 0, product: osProduct(device, config.osLifecycleProducts), version: device.osVersion };
     current.deviceCount += 1;
@@ -136,7 +155,11 @@ export function processData({
   const deviceOsLifecycle = [...osCounts.values()].map((item) => {
     const cycles = item.product ? osLifecycle[item.product] || [] : [];
     const cycle = versionCycle(item.version, cycles);
-    const endOfSupport = cycle && typeof cycle.eol === "string" ? cycle.eol : "";
+    const isLegacyAndroid81 = item.product === config.osLifecycleProducts.android
+      && normalizeVersion(item.version) === "8.1";
+    const endOfSupport = isLegacyAndroid81
+      ? "2021-01-10"
+      : cycle && typeof cycle.eol === "string" ? cycle.eol : "";
     return { ...item, endOfSupport, ...lifecycleState(endOfSupport, thresholds, now) };
   }).sort((left, right) => left.osVersion.localeCompare(right.osVersion, undefined, { numeric: true, sensitivity: "base" }));
   const eolDevices = deviceOsLifecycle

@@ -19,10 +19,16 @@ function readItems(payload, collectionFields) {
 
 function normalizeDevice(record, mappings, resolvedMappings) {
   const value = (field) => displayValue(getMappedValue(record, mappings[field], resolvedMappings[field]));
+  const rawPlatform = value("platform");
+  const platform = rawPlatform.replace(/[^a-z0-9]/gi, "").toLowerCase() === "androidplus"
+    ? "Android"
+    : rawPlatform;
+  const rawOsVersion = value("osVersion");
+  const osVersion = platform === "Android" && /^8\.1\.0$/i.test(rawOsVersion) ? "8.1" : rawOsVersion;
   return {
     deviceName: value("deviceName"),
-    platform: value("platform"),
-    osVersion: value("osVersion"),
+    platform,
+    osVersion,
     agentVersion: value("agentVersion"),
     manufacturer: value("manufacturer"),
     model: value("model")

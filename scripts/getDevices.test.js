@@ -70,6 +70,43 @@ test("reports fields that cannot be mapped instead of silently selecting a diffe
     headers: { "content-type": "application/json" }
   });
 
+  test("normalizes AndroidPlus and Android 8.1.0 during inventory mapping", async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response(JSON.stringify([{
+      "Device Display Label": "Legacy tablet",
+      "Platform Type": "AndroidPlus",
+      "OS Version": "8.1.0",
+      "Agent Release": "1.0",
+      Brand: "DeviceCo",
+      "Product Model": "Legacy"
+    }]), { status: 200, headers: { "content-type": "application/json" } });
+
+    try {
+      const result = await getDevices({
+        api: {
+          pageSize: 50,
+          maxDevicePages: 2,
+          devicesPath: "/devices",
+          acceptLanguage: "en-US",
+          deviceCollectionFields: [],
+          deviceFieldMappings: {
+            deviceName: ["Device Display Label"],
+            platform: ["Platform Type"],
+            osVersion: ["OS Version"],
+            agentVersion: ["Agent Release"],
+            manufacturer: ["Brand"],
+            model: ["Product Model"]
+          }
+        }
+      }, { apiBaseUrl: "https://tenant.example/MobiControl/api" }, "test-token");
+
+      assert.equal(result.devices[0].platform, "Android");
+      assert.equal(result.devices[0].osVersion, "8.1");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   try {
     const result = await getDevices({
       api: {

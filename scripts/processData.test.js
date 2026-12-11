@@ -159,3 +159,26 @@ test("shows only Android versions already EOL or due within 365 days in platform
 
   assert.deepEqual(result.androidPlatformSupport.map((item) => item.osVersion), ["Android 13", "Android 14"]);
 });
+
+test("normalizes AndroidPlus 8.1.0 to Android 8.1 EOL and omits unknown OS devices", () => {
+  const result = processData({
+    devices: [
+      { platform: "AndroidPlus", osVersion: "8.1.0", manufacturer: "DeviceCo", model: "Legacy" },
+      { platform: "Unknown", osVersion: "14", manufacturer: "HiddenCo", model: "Hidden" },
+      { platform: "Android", osVersion: "Unknown", manufacturer: "HiddenCo", model: "Unknown OS" }
+    ],
+    advisories: [],
+    productLifecycle: [],
+    osLifecycle: { android: [] },
+    config
+  });
+
+  assert.equal(result.deviceCount, 3);
+  assert.deepEqual(result.deviceSummary, { "Android 8.1": 1 });
+  assert.deepEqual(result.manufacturerSummary, { DeviceCo: 1 });
+  assert.equal(result.deviceOsLifecycle.length, 1);
+  assert.equal(result.deviceOsLifecycle[0].osVersion, "Android 8.1");
+  assert.equal(result.deviceOsLifecycle[0].statusCode, "eol");
+  assert.equal(result.deviceOsLifecycle[0].endOfSupport, "2021-01-10");
+  assert.deepEqual(result.androidPlatformSupport.map((item) => item.endOfSupport), ["2021-01-10"]);
+});
