@@ -28,24 +28,24 @@ Edit `config.json` to adjust the MobiControl API paths, page limits, data source
 
 Device properties are discovered from the inventory response and normalized through `api.deviceFieldMappings`. Each field is an ordered list of candidate API property names; matching ignores case and punctuation and searches nested objects. If SOTI changes a property name, add the new name to the corresponding list in `config.json`. The resolved property paths and any unmapped or empty fields are reported in the dashboard and `status.json`. The collection wrapper, access-token property, optional version properties, and API `acceptLanguage` are configurable under `api` as well.
 
-Security notifications and product lifecycle information are fetched from the SOTI URLs in the config. Threat Intelligence includes only notifications explicitly marked active whose MobiControl product/version information matches the pinned server version; no matching active threats displays green. Platform Support shows only Android versions already out of support or due to reach end of support within 365 days. Device OS summaries and the OS lifecycle table are ordered by operating-system name, not device count. Device operating-system support dates are fetched from the public, community-maintained endoflife.date API for Android, iOS/iPadOS, Windows, and macOS.
+Security notifications and product lifecycle information are fetched from the SOTI URLs in the config. Threat Intelligence includes only notifications explicitly marked active whose MobiControl product/version information matches the pinned server version; no matching active threats means no matching SOTI threat, while overall health still reflects lifecycle and service issues. Device OS support dates are fetched from the public, community-maintained endoflife.date API for Android, iOS/iPadOS, Windows, and macOS. Android 14-16 are shown as Active / Supported when no end date is published. Android security support depends on device and manufacturer, so the dashboard displays TBC rather than inventing a universal end-of-support date.
 
 The Service Health panel reads the authenticated MobiControl API endpoint configured as `api.externalServicesStatusPath` (default `/externalServices/status`). It lists only services with broken/unhealthy states; if the request succeeds and no services are broken, it reports all services green. An unavailable or unrecognized response is shown as unverified, never as healthy. Adjust `api.externalServiceFieldMappings` if your tenant uses different response property names.
 
-Inventory normalization treats `AndroidPlus` as Android and shortens Android `8.1.0` to `8.1`, with support ending on 2021-01-10. Devices without a recognized OS platform or version are omitted from OS, manufacturer, and model breakdowns and lifecycle lists. The managed-device total still reflects all inventory records. This project has no paid service or runtime package dependency. Modify `osLifecycleProducts` if your fleet uses other operating systems.
+Inventory normalization treats `AndroidPlus` as Android and shortens Android `8.1.0` to `8.1`, with support ending on 2021-01-10. Missing OS, manufacturer, and model values are grouped as `Unknown / Unreported`, so every breakdown reconciles to the managed-device total. Manufacturers are normalized to title case. The lifecycle table, fleet-health chart, manufacturer split, and searchable model explorer use aggregate counts only. This project has no paid service or runtime package dependency. Modify `osLifecycleProducts` if your fleet uses other operating systems.
 
 The scanner:
 
 - retries transient network errors, HTTP 408/425/429, and server errors with exponential backoff;
 - fails the workflow on authentication or inventory errors, preserving the last known status rather than publishing a false healthy result;
 - records source parsing/fetch failures in `status.json` and marks the result red/incomplete;
-- labels missing or unrecognized lifecycle dates as unknown, not supported;
+- treats a missing support end date for a recognized OS as supported/TBC, while missing OS identity remains Unknown / Unreported;
 - flags vendor advisories for review but does **not** claim a device is vulnerable unless its applicability can be confirmed separately;
 - treats expired support as EOL, less than 90 days as critical, and less than 180 days as near-EOL.
 
 SOTI may change its public page markup. Review the Actions log and the dashboard's scan coverage line if a source is marked as failed. The initial workflow only scrapes structured HTML tables and falls back to CVE/context extraction for security notices; verify the parsed records against the linked vendor source.
 
-The dashboard requests `status.json` on page load and every five minutes. The scanner processes device records in memory and publishes aggregate counts only; it does not save individual normalized device records. Aggregate OS, manufacturer, and model counts may still reveal fleet characteristics, so review repository and Pages visibility before publishing.
+The dashboard requests `status.json` on page load and every five minutes. The scanner processes device records in memory and publishes aggregate counts, plus device IDs/names only for records missing OS version, agent version, manufacturer, or model. Those diagnostic records can be downloaded as CSV or JSON from the scan coverage section. Review repository and Pages visibility before enabling diagnostics on a public site.
 
 ## Local checks
 
