@@ -39,13 +39,15 @@ test("marks expired support as EOL and counts every affected device", () => {
   assert.equal(result.overallStatus, "red");
 });
 
-test("does not claim unknown lifecycle data is supported", () => {
+test("treats OS lifecycle data without an end-of-support date as supported and TBC", () => {
   const result = processData({
     ...oneDevice(365),
-    osLifecycle: {}
+    osLifecycle: { android: [{ cycle: "14" }] }
   });
-  assert.equal(result.deviceOsLifecycle[0].statusCode, "unknown");
-  assert.equal(result.overallStatus, "amber");
+  assert.equal(result.deviceOsLifecycle[0].status, "Supported");
+  assert.equal(result.deviceOsLifecycle[0].statusCode, "supported");
+  assert.equal(result.deviceOsLifecycle[0].endOfSupport, "TBC");
+  assert.equal(result.overallStatus, "green");
 });
 
 test("publishes aggregate inventory without retaining individual device records", () => {
