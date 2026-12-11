@@ -67,13 +67,6 @@
           <div id="advisory-list" class="data-list"><p class="empty-state">Waiting for scan data.</p></div>
         </article>
 
-        <article class="panel">
-          <div class="panel-heading">
-            <div><p class="eyebrow">PLATFORM SUPPORT</p><h2>Android OS Support</h2></div>
-          </div>
-          <div id="android-platform-support" class="data-list"><p class="empty-state">Waiting for scan data.</p></div>
-        </article>
-
         <article class="panel panel-wide">
           <div class="panel-heading">
             <div><p class="eyebrow">SOTI CLOUD</p><h2>Service Health</h2></div>
@@ -84,25 +77,47 @@
 
         <article class="panel panel-wide">
           <div class="panel-heading">
-            <div><p class="eyebrow">FLEET INVENTORY</p><h2>Device OS Lifecycle</h2></div>
+            <div><p class="eyebrow">FLEET INVENTORY</p><h2>Operating System &amp; Lifecycle Breakdown</h2></div>
             <span class="count-pill" id="os-summary-pill">0 devices</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Operating system</th><th>Devices</th><th>Lifecycle</th><th>End of support</th></tr></thead>
-              <tbody id="os-lifecycle"><tr><td colspan="4" class="empty-state">Waiting for scan data.</td></tr></tbody>
+              <thead><tr><th>Operating system</th><th>Devices</th><th>Fleet</th><th>Lifecycle</th><th>End of support</th></tr></thead>
+              <tbody id="os-lifecycle"><tr><td colspan="5" class="empty-state">Waiting for scan data.</td></tr></tbody>
             </table>
           </div>
         </article>
 
         <article class="panel panel-wide">
           <div class="panel-heading">
-            <div><p class="eyebrow">INVENTORY BREAKDOWN</p><h2>Device Summary</h2></div>
+            <div><p class="eyebrow">FLEET &amp; HARDWARE</p><h2>Fleet Health &amp; Model Explorer</h2></div>
           </div>
           <div class="summary-grid">
-            <div><h3>By OS version</h3><div id="os-summary" class="compact-list"><p class="empty-state">No inventory data.</p></div></div>
-            <div><h3>By manufacturer</h3><div id="manufacturer-summary" class="compact-list"><p class="empty-state">No inventory data.</p></div></div>
-            <div><h3>By model</h3><div id="model-summary" class="compact-list"><p class="empty-state">No inventory data.</p></div></div>
+            <section>
+              <h3>Fleet lifecycle health</h3>
+              <div id="fleet-lifecycle-bar" class="stacked-bar" role="img" aria-label="Fleet lifecycle health breakdown"></div>
+              <div id="fleet-lifecycle-legend" class="chart-legend"></div>
+            </section>
+            <section>
+              <h3>Manufacturer split · Select to filter models</h3>
+              <div id="manufacturer-breakdown" class="manufacturer-list"><p class="empty-state">Waiting for scan data.</p></div>
+            </section>
+            <section class="model-explorer">
+              <div class="model-explorer-heading">
+                <h3>Device models</h3>
+                <span id="model-filter-summary" class="metric-note">All operating systems and manufacturers</span>
+              </div>
+              <div class="model-controls">
+                <div class="filter-toggle" role="group" aria-label="Filter device models">
+                  <button type="button" class="filter-button is-selected" data-model-filter="all" aria-pressed="true">All Devices</button>
+                  <button type="button" class="filter-button" data-model-filter="eol" aria-pressed="false">EOL Only</button>
+                </div>
+                <label class="search-label" for="model-search">Search models</label>
+                <input id="model-search" type="search" placeholder="Search device models">
+                <button type="button" class="filter-button" id="clear-model-filters">Clear filters</button>
+              </div>
+              <div id="model-results" class="model-results"><p class="empty-state">Waiting for scan data.</p></div>
+            </section>
           </div>
         </article>
 
@@ -112,6 +127,11 @@
         <strong>Scan coverage</strong>
         <span id="source-status">Waiting for scan data.</span>
         <span id="scan-error" class="scan-error" hidden></span>
+      </section>
+      <section id="scan-diagnostics-actions" class="diagnostics-actions" aria-label="Incomplete inventory diagnostics" hidden>
+        <span id="diagnostics-summary">No missing inventory attributes.</span>
+        <button type="button" id="download-diagnostics-csv" class="filter-button">Download missing attributes CSV</button>
+        <button type="button" id="download-diagnostics-json" class="filter-button">Download missing attributes JSON</button>
       </section>
       <footer>Dashboard data refreshes every 5 minutes. Scans run daily in GitHub Actions at 4:00 AM UTC.</footer>
     </main>
