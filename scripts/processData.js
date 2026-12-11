@@ -144,6 +144,11 @@ export function processData({
     .map(({ osVersion, deviceCount, status, statusCode, endOfSupport, daysRemaining }) => ({
       osVersion, deviceCount, status, statusCode, endOfSupport, daysRemaining
     }));
+  const androidPlatformSupport = deviceOsLifecycle
+    .filter((item) => item.product === config.osLifecycleProducts.android
+      && item.daysRemaining !== null
+      && item.daysRemaining <= 365)
+    .map(({ product, version, ...item }) => item);
 
   let overallStatus = compareAdvisories(relevantAdvisories);
   const allLifecycle = [...productRows, ...deviceOsLifecycle];
@@ -160,6 +165,7 @@ export function processData({
     mobiControlVersion: MOBICONTROL_SERVER_VERSION,
     vulnerabilities: relevantAdvisories,
     productLifecycle: productRows,
+    androidPlatformSupport,
     deviceSummary,
     manufacturerSummary,
     modelSummary,

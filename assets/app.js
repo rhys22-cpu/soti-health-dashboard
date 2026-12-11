@@ -76,22 +76,63 @@ function renderAdvisories(advisories, version, source) {
   if (advisories.length > 25) list.append(element("p", "empty-state", `Showing 25 of ${advisories.length} advisories.`));
 }
 
-function renderProductLifecycle(items) {
-  const target = document.getElementById("product-lifecycle");
+function renderAndroidSupport(items) {
+  const target = document.getElementById("android-platform-support");
   target.replaceChildren();
   if (!items.length) {
-    target.append(element("p", "empty-state", "No lifecycle entries were parsed from the latest scan."));
+    target.append(element("p", "empty-state", "No Android versions are out of date or due for end of support within the next year."));
     return;
   }
-  items.slice(0, 12).forEach((item) => {
+  items.forEach((item) => {
     const row = element("div", "lifecycle-row");
     const header = element("div", "advisory-top");
-    header.append(element("span", "lifecycle-name", `${text(item.productName)} ${text(item.version, "")}`.trim()));
-    const state = element("span", "status-tag", text(item.status, "Unknown"));
-    state.dataset.state = item.statusCode || "unknown";
+    header.append(element("span", "lifecycle-name", text(item.osVersion)));
+    const stateLabel = item.statusCode === "eol"
+      ? "End of Life"
+      : item.daysRemaining < 90
+        ? "Critical"
+        : item.daysRemaining < 180
+          ? "Near End of Life"
+          : "Due within 1 year";
+    const state = element("span", "status-tag", stateLabel);
+    state.dataset.state = item.statusCode === "eol" ? "eol" : item.daysRemaining < 90 ? "critical" : "near-eol";
     header.append(state);
     row.append(header);
-    row.append(element("div", "lifecycle-dates", `Mainstream support ends ${formatDate(item.endOfMainstreamSupport)} · Support ends ${formatDate(item.endOfSupport)}`));
+    row.append(element("div", "lifecycle-dates", `${Number(item.deviceCount).toLocaleString()} device(s) · End of support ${formatDate(item.endOfSupport)}`));
+    target.append(row);
+  });
+}
+
+function renderServiceHealth(health, source) {
+  const target = document.getElementById("service-health");
+  target.replaceChildren();
+  const pill = document.getElementById("service-health-pill");
+  if (source?.status !== "ok" || health?.status === "unknown") {
+    pill.textContent = "Scan unavailable";
+    pill.dataset.state = "unknown";
+    target.append(element("p", "empty-state", "Service health could not be verified; check scan coverage."));
+    return;
+  }
+
+  const broken = health.brokenServices || [];
+  if (!broken.length) {
+    pill.textContent = "All services green";
+    pill.dataset.state = "supported";
+    target.append(element("p", "empty-state", `All ${Number(health.serviceCount || 0).toLocaleString()} external services are healthy.`));
+    return;
+  }
+
+  pill.textContent = `${broken.length} broken`;
+  pill.dataset.state = "eol";
+  broken.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((service) => {
+    const row = element("div", "lifecycle-row");
+    const header = element("div", "advisory-top");
+    header.append(element("span", "lifecycle-name", text(service.name)));
+    const state = element("span", "status-tag", text(service.status, "Broken"));
+    state.dataset.state = "eol";
+    header.append(state);
+    row.append(header);
+    if (service.details) row.append(element("div", "lifecycle-dates", service.details));
     target.append(row);
   });
 }
@@ -145,7 +186,8 @@ function render(status) {
     status.mobiControlVersion,
     status.sources?.securityNotifications
   );
-  renderProductLifecycle(status.productLifecycle || []);
+  renderAndroidSupport(status.androidPlatformSupport || []);
+  renderServiceHealth(status.serviceHealth, status.sources?.externalServices);
   renderOsLifecycle(status.deviceOsLifecycle || []);
   renderCounts("os-summary", status.deviceSummary, "No inventory data.", true);
   renderCounts("manufacturer-summary", status.manufacturerSummary, "No inventory data.");

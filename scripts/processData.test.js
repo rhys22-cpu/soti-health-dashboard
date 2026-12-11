@@ -127,3 +127,35 @@ test("sorts device OS lifecycle rows alphabetically rather than by count", () =>
 
   assert.deepEqual(result.deviceOsLifecycle.map((item) => item.osVersion), ["Android 14", "Windows 11"]);
 });
+
+test("shows only Android versions already EOL or due within 365 days in platform support", () => {
+  const endDate = (days) => {
+    const date = new Date();
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+  };
+  const result = processData({
+    devices: [
+      { platform: "Android", osVersion: "13", manufacturer: "A", model: "A" },
+      { platform: "Android", osVersion: "14", manufacturer: "B", model: "B" },
+      { platform: "Android", osVersion: "15", manufacturer: "C", model: "C" },
+      { platform: "Windows", osVersion: "10", manufacturer: "D", model: "D" }
+    ],
+    advisories: [],
+    productLifecycle: [],
+    osLifecycle: {
+      android: [
+        { cycle: "13", eol: endDate(-10) },
+        { cycle: "14", eol: endDate(365) },
+        { cycle: "15", eol: endDate(366) }
+      ],
+      windows: [{ cycle: "10", eol: endDate(30) }]
+    },
+    config: {
+      ...config,
+      osLifecycleProducts: { android: "android", windows: "windows" }
+    }
+  });
+
+  assert.deepEqual(result.androidPlatformSupport.map((item) => item.osVersion), ["Android 13", "Android 14"]);
+});

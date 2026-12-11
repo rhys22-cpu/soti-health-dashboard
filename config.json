@@ -3,6 +3,7 @@
     "basePath": "/MobiControl/api",
     "tokenPath": "/MobiControl/api/token",
     "devicesPath": "/devices",
+    "externalServicesStatusPath": "/externalServices/status",
     "acceptLanguage": "en-US",
     "accessTokenField": "access_token",
     "deviceCollectionFields": [
@@ -52,6 +53,13 @@
         "ProductName",
         "HardwareModel"
       ]
+    },
+    "externalServiceFieldMappings": {
+      "name": ["Name", "ServiceName", "DisplayName", "Service"],
+      "status": ["Status", "ServiceStatus", "State", "Health"],
+      "isBroken": ["IsBroken"],
+      "isHealthy": ["IsHealthy", "IsAvailable"],
+      "details": ["Message", "Description", "Reason"]
     },
     "pageSize": 500,
     "maxDevicePages": 200
