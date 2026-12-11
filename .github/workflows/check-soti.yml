@@ -2,7 +2,7 @@ name: Check SOTI health
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "0 4 * * *"
   workflow_dispatch:
 
 permissions:
