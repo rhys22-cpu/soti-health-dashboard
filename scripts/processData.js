@@ -37,7 +37,20 @@ function canonicalPlatform(value) {
 
 function isKnownOsValue(value) {
   return Boolean(String(value || "").trim())
-    && !/^(unknown|n\/a|not available|not reported|none)$/i.test(String(value).trim());
+    && !/^(unknown|unknown \/ unreported|n\/a|not available|not reported|none)$/i.test(String(value).trim());
+}
+
+const UNKNOWN_INVENTORY_VALUE = "Unknown / Unreported";
+
+function inventoryValue(value) {
+  const normalized = String(value || "").trim().replace(/\s+/g, " ");
+  return isKnownOsValue(normalized) ? normalized : UNKNOWN_INVENTORY_VALUE;
+}
+
+function normalizeManufacturer(value) {
+  const normalized = inventoryValue(value);
+  if (normalized === UNKNOWN_INVENTORY_VALUE) return normalized;
+  return normalized.toLowerCase().replace(/(^|[\s'’.-])\p{L}/gu, (letter) => letter.toUpperCase());
 }
 
 export const MOBICONTROL_SERVER_VERSION = "2025.1.5.1036";
@@ -122,22 +135,30 @@ export function processData({
 }) {
   const now = new Date();
   const thresholds = config.thresholds;
-  const knownOsDevices = devices
+  const normalizedDevices = devices
     .map((device) => {
-      const platform = canonicalPlatform(device.platform);
-      const rawVersion = String(device.osVersion || "").trim();
+      const platform = inventoryValue(canonicalPlatform(device.platform));
+      const rawVersion = inventoryValue(device.osVersion);
       const osVersion = platform === "Android" && /^8\.1\.0$/i.test(rawVersion) ? "8.1" : rawVersion;
-      return { ...device, platform, osVersion };
-    })
-    .filter((device) => isKnownOsValue(device.platform) && isKnownOsValue(device.osVersion));
+      return {
+        ...device,
+        platform,
+        osVersion,
+        manufacturer: normalizeManufacturer(device.manufacturer),
+        model: inventoryValue(device.model),
+        hasKnownOs: platform !== UNKNOWN_INVENTORY_VALUE && osVersion !== UNKNOWN_INVENTORY_VALUE
+      };
+    });
   const countBy = (values) => values.reduce((counts, value) => {
-    const key = value || "Unknown";
+    const key = inventoryValue(value);
     counts[key] = (counts[key] || 0) + 1;
     return counts;
   }, {});
-  const deviceSummary = countBy(knownOsDevices.map((device) => `${device.platform} ${device.osVersion}`));
-  const manufacturerSummary = countBy(knownOsDevices.map((device) => device.manufacturer));
-  const modelSummary = countBy(knownOsDevices.map((device) => device.model));
+  const deviceSummary = countBy(normalizedDevices.map((device) => device.hasKnownOs
+    ? `${device.platform} ${device.osVersion}`
+    : UNKNOWN_INVENTORY_VALUE));
+  const manufacturerSummary = countBy(normalizedDevices.map((device) => device.manufacturer));
+  const modelSummary = countBy(normalizedDevices.map((device) => device.model));
 
   const productRows = productLifecycle.map((product) => {
     const state = lifecycleState(product.endOfSupport, thresholds, now);
@@ -146,9 +167,15 @@ export function processData({
   const relevantAdvisories = filterRelevantActiveThreats(advisories);
 
   const osCounts = new Map();
-  for (const device of knownOsDevices) {
-    const key = `${device.platform} ${device.osVersion}`;
-    const current = osCounts.get(key) || { osVersion: key, deviceCount: 0, product: osProduct(device, config.osLifecycleProducts), version: device.osVersion };
+  for (const device of normalizedDevices) {
+    const key = device.hasKnownOs ? `${device.platform} ${device.osVersion}` : UNKNOWN_INVENTORY_VALUE;
+    const current = osCounts.get(key) || {
+      osVersion: key,
+      deviceCount: 0,
+      product: device.hasKnownOs ? osProduct(device, config.osLifecycleProducts) : null,
+      version: device.osVersion,
+      hasKnownOs: device.hasKnownOs
+    };
     current.deviceCount += 1;
     osCounts.set(key, current);
   }
@@ -161,12 +188,38 @@ export function processData({
       ? "2021-01-10"
       : cycle && typeof cycle.eol === "string" ? cycle.eol : "";
     const hasEndOfSupport = Boolean(parseDate(reportedEndOfSupport));
+    const activeAndroidVersions = (config.androidActiveVersions || []).map(normalizeVersion);
+    const isActiveAndroid = item.product === config.osLifecycleProducts.android
+      && activeAndroidVersions.includes(normalizeVersion(item.version))
+      && !hasEndOfSupport;
     const endOfSupport = hasEndOfSupport ? reportedEndOfSupport : "TBC";
-    const state = hasEndOfSupport
-      ? lifecycleState(endOfSupport, thresholds, now)
-      : { status: "Supported", statusCode: "supported", daysRemaining: null };
+    const state = !item.hasKnownOs
+      ? { status: "Unknown / Unreported", statusCode: "unknown", daysRemaining: null }
+      : isActiveAndroid
+        ? { status: "Active / Supported", statusCode: "supported", daysRemaining: null }
+        : hasEndOfSupport
+          ? lifecycleState(endOfSupport, thresholds, now)
+          : { status: "Supported", statusCode: "supported", daysRemaining: null };
     return { ...item, endOfSupport, ...state };
   }).sort((left, right) => left.osVersion.localeCompare(right.osVersion, undefined, { numeric: true, sensitivity: "base" }));
+  const lifecycleByOs = new Map(deviceOsLifecycle.map((item) => [item.osVersion, item.statusCode]));
+  const modelBreakdownMap = new Map();
+  for (const device of normalizedDevices) {
+    const osVersion = device.hasKnownOs ? `${device.platform} ${device.osVersion}` : UNKNOWN_INVENTORY_VALUE;
+    const manufacturer = device.manufacturer;
+    const model = device.model;
+    const key = JSON.stringify([osVersion, manufacturer, model]);
+    const row = modelBreakdownMap.get(key) || {
+      osVersion,
+      manufacturer,
+      model,
+      deviceCount: 0,
+      lifecycleStatusCode: lifecycleByOs.get(osVersion) || "unknown"
+    };
+    row.deviceCount += 1;
+    modelBreakdownMap.set(key, row);
+  }
+  const modelBreakdown = [...modelBreakdownMap.values()];
   const eolDevices = deviceOsLifecycle
     .filter((item) => ["eol", "critical", "near-eol"].includes(item.statusCode))
     .map(({ osVersion, deviceCount, status, statusCode, endOfSupport, daysRemaining }) => ({
@@ -182,12 +235,35 @@ export function processData({
   const allLifecycle = [...productRows, ...deviceOsLifecycle];
   if (allLifecycle.some((item) => item.statusCode === "eol" || item.statusCode === "critical")) overallStatus = "red";
   else if (allLifecycle.some((item) => item.statusCode === "near-eol" || item.statusCode === "unknown") && overallStatus === "green") overallStatus = "amber";
+  const androidEolCount = deviceOsLifecycle
+    .filter((item) => item.statusCode === "eol" && /^Android\b/i.test(item.osVersion))
+    .reduce((count, item) => count + item.deviceCount, 0);
+  const eolCount = deviceOsLifecycle
+    .filter((item) => item.statusCode === "eol")
+    .reduce((count, item) => count + item.deviceCount, 0);
+  const atRiskCount = deviceOsLifecycle
+    .filter((item) => ["critical", "near-eol"].includes(item.statusCode))
+    .reduce((count, item) => count + item.deviceCount, 0);
+  let overallSummary = relevantAdvisories.length
+    ? `${relevantAdvisories.length} active threat(s) match MobiControl Server ${MOBICONTROL_SERVER_VERSION}.`
+    : `No active SOTI threats match MobiControl Server ${MOBICONTROL_SERVER_VERSION}.`;
+  if (!relevantAdvisories.length && androidEolCount) {
+    overallSummary = androidEolCount === 1
+      ? "1 device is running an End-of-Life Android version."
+      : `${androidEolCount.toLocaleString()} devices are running End-of-Life Android versions.`;
+  } else if (!relevantAdvisories.length && eolCount) {
+    overallSummary = eolCount === 1
+      ? "1 device is running an End-of-Life operating system."
+      : `${eolCount.toLocaleString()} devices are running End-of-Life operating system versions.`;
+  } else if (!relevantAdvisories.length && atRiskCount) {
+    overallSummary = atRiskCount === 1
+      ? "1 device is nearing the end of operating system support."
+      : `${atRiskCount.toLocaleString()} devices are nearing end of operating system support.`;
+  }
 
   return {
     overallStatus,
-    overallSummary: relevantAdvisories.length
-      ? `${relevantAdvisories.length} active threat(s) match MobiControl Server ${MOBICONTROL_SERVER_VERSION}.`
-      : `No active SOTI threats match MobiControl Server ${MOBICONTROL_SERVER_VERSION}.`,
+    overallSummary,
     lastChecked: now.toISOString(),
     deviceCount: devices.length,
     mobiControlVersion: MOBICONTROL_SERVER_VERSION,
@@ -197,7 +273,19 @@ export function processData({
     deviceSummary,
     manufacturerSummary,
     modelSummary,
-    deviceOsLifecycle: deviceOsLifecycle.map(({ product, version, ...item }) => item),
+    modelBreakdown,
+    fleetLifecycleSummary: deviceOsLifecycle.reduce((summary, item) => {
+      const key = item.statusCode === "supported"
+        ? "supported"
+        : item.statusCode === "eol"
+          ? "eol"
+          : ["critical", "near-eol"].includes(item.statusCode)
+            ? "atRisk"
+            : "unknown";
+      summary[key] += item.deviceCount;
+      return summary;
+    }, { supported: 0, atRisk: 0, eol: 0, unknown: 0 }),
+    deviceOsLifecycle: deviceOsLifecycle.map(({ product, version, hasKnownOs, ...item }) => item),
     eolDevices,
     eolDeviceCount: eolDevices.reduce((count, item) => count + item.deviceCount, 0),
     sources: {}
