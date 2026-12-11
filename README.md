@@ -1,6 +1,6 @@
 # SOTI Health Dashboard
 
-A self-hosted GitHub Pages dashboard that scans a SOTI MobiControl Cloud tenant, summarizes managed device inventory, and compares available security and lifecycle information. All credentials stay in GitHub Actions secrets; the browser reads only the generated public `status.json`.
+A self-hosted GitHub Pages dashboard that scans a SOTI MobiControl Cloud tenant, summarizes managed device inventory, and compares available security and lifecycle information. All credentials stay in GitHub Actions secrets; the browser reads only the generated public `status.json`
 
 ## Setup
 
