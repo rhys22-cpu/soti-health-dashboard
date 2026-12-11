@@ -182,6 +182,9 @@ export function processData({
   const deviceOsLifecycle = [...osCounts.values()].map((item) => {
     const cycles = item.product ? osLifecycle[item.product] || [] : [];
     const cycle = versionCycle(item.version, cycles);
+    const androidOverride = item.product === config.osLifecycleProducts.android
+      ? config.androidLifecycleOverrides?.[normalizeVersion(item.version)]
+      : null;
     const isLegacyAndroid81 = item.product === config.osLifecycleProducts.android
       && normalizeVersion(item.version) === "8.1";
     const reportedEndOfSupport = isLegacyAndroid81
@@ -192,10 +195,14 @@ export function processData({
     const isActiveAndroid = item.product === config.osLifecycleProducts.android
       && activeAndroidVersions.includes(normalizeVersion(item.version))
       && !hasEndOfSupport;
-    const endOfSupport = hasEndOfSupport ? reportedEndOfSupport : "TBC";
+    const endOfSupport = !item.hasKnownOs
+      ? "TBC"
+      : androidOverride?.endOfSupport || (hasEndOfSupport ? reportedEndOfSupport : "Not announced");
     const state = !item.hasKnownOs
       ? { status: "Unknown / Unreported", statusCode: "unknown", daysRemaining: null }
-      : isActiveAndroid
+      : androidOverride
+        ? { status: androidOverride.status, statusCode: androidOverride.statusCode, daysRemaining: null }
+        : isActiveAndroid
         ? { status: "Active / Supported", statusCode: "supported", daysRemaining: null }
         : hasEndOfSupport
           ? lifecycleState(endOfSupport, thresholds, now)
@@ -208,18 +215,25 @@ export function processData({
     const osVersion = device.hasKnownOs ? `${device.platform} ${device.osVersion}` : UNKNOWN_INVENTORY_VALUE;
     const manufacturer = device.manufacturer;
     const model = device.model;
-    const key = JSON.stringify([osVersion, manufacturer, model]);
+    const key = JSON.stringify([manufacturer, model]);
     const row = modelBreakdownMap.get(key) || {
-      osVersion,
       manufacturer,
       model,
       deviceCount: 0,
-      lifecycleStatusCode: lifecycleByOs.get(osVersion) || "unknown"
+      osBreakdown: new Map()
     };
     row.deviceCount += 1;
+    const osRow = row.osBreakdown.get(osVersion) || {
+      osVersion,
+      deviceCount: 0,
+      lifecycleStatusCode: lifecycleByOs.get(osVersion) || "unknown"
+    };
+    osRow.deviceCount += 1;
+    row.osBreakdown.set(osVersion, osRow);
     modelBreakdownMap.set(key, row);
   }
-  const modelBreakdown = [...modelBreakdownMap.values()];
+  const modelBreakdown = [...modelBreakdownMap.values()]
+    .map(({ osBreakdown, ...item }) => ({ ...item, osBreakdown: [...osBreakdown.values()] }));
   const eolDevices = deviceOsLifecycle
     .filter((item) => ["eol", "critical", "near-eol"].includes(item.statusCode))
     .map(({ osVersion, deviceCount, status, statusCode, endOfSupport, daysRemaining }) => ({
