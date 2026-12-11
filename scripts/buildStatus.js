@@ -54,6 +54,13 @@ async function main() {
     deviceOsLifecycle: osLifecycleResult.source,
     externalServices: externalServices.source
   };
+  status.inventoryDiagnostics = {
+    missingAttributeCounts: inventory.diagnosticDevices.reduce((counts, device) => {
+      for (const field of device.missingFields) counts[field] = (counts[field] || 0) + 1;
+      return counts;
+    }, {}),
+    devices: inventory.diagnosticDevices
+  };
   const brokenServices = externalServices.value.filter((service) => service.isBroken)
     .map(({ name, status: serviceStatus, details }) => ({ name, status: serviceStatus, details }));
   status.serviceHealth = {
