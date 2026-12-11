@@ -67,7 +67,7 @@
           <div id="advisory-list" class="data-list"><p class="empty-state">Waiting for scan data.</p></div>
         </article>
 
-        <article class="panel panel-wide">
+        <article class="panel">
           <div class="panel-heading">
             <div><p class="eyebrow">SOTI CLOUD</p><h2>Service Health</h2></div>
             <span class="count-pill" id="service-health-pill" data-state="unknown">Checking</span>
@@ -79,6 +79,11 @@
           <div class="panel-heading">
             <div><p class="eyebrow">FLEET INVENTORY</p><h2>Operating System &amp; Lifecycle Breakdown</h2></div>
             <span class="count-pill" id="os-summary-pill">0 devices</span>
+          </div>
+          <div class="fleet-lifecycle-overview">
+            <h3>Fleet lifecycle health</h3>
+            <div id="fleet-lifecycle-bar" class="stacked-bar" role="img" aria-label="Fleet lifecycle health breakdown"></div>
+            <div id="fleet-lifecycle-legend" class="chart-legend"></div>
           </div>
           <div class="table-wrap">
             <table>
@@ -94,11 +99,6 @@
           </div>
           <div class="summary-grid">
             <section>
-              <h3>Fleet lifecycle health</h3>
-              <div id="fleet-lifecycle-bar" class="stacked-bar" role="img" aria-label="Fleet lifecycle health breakdown"></div>
-              <div id="fleet-lifecycle-legend" class="chart-legend"></div>
-            </section>
-            <section>
               <h3>Manufacturer split · Select to filter models</h3>
               <div id="manufacturer-breakdown" class="manufacturer-list"><p class="empty-state">Waiting for scan data.</p></div>
             </section>
@@ -112,9 +112,11 @@
                   <button type="button" class="filter-button is-selected" data-model-filter="all" aria-pressed="true">All Devices</button>
                   <button type="button" class="filter-button" data-model-filter="eol" aria-pressed="false">EOL Only</button>
                 </div>
-                <label class="search-label" for="model-search">Search models</label>
-                <input id="model-search" type="search" placeholder="Search device models">
-                <button type="button" class="filter-button" id="clear-model-filters">Clear filters</button>
+                <input id="model-search" type="search" aria-label="Search device models" placeholder="Search device models">
+                <div class="model-filter-actions">
+                  <button type="button" class="filter-button" id="clear-model-filters">Clear filters</button>
+                  <div id="active-filter-pills" class="active-filter-pills" aria-label="Active filters"></div>
+                </div>
               </div>
               <div id="model-results" class="model-results"><p class="empty-state">Waiting for scan data.</p></div>
             </section>
