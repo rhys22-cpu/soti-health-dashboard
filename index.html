@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A self-hosted health and lifecycle dashboard for SOTI MobiControl Cloud.">
+    <title>SOTI Health Dashboard</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="SOTI Health Dashboard home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>SOTI <strong>Health Dashboard</strong></span>
+      </a>
+      <div class="scan-meta">Last scan <time id="last-checked">Not available</time></div>
+    </header>
+
+    <main class="page">
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">MOBICONTROL CLOUD · ENVIRONMENT HEALTH</p>
+          <h1 id="page-title">Your fleet, at a glance.</h1>
+          <p class="subheading">Security advisories, product support, and device OS lifecycle in one place.</p>
+        </div>
+        <div class="health-card" id="health-card" data-status="unknown" role="status" aria-live="polite">
+          <span class="health-dot" aria-hidden="true"></span>
+          <div>
+            <span class="health-label">OVERALL HEALTH</span>
+            <strong id="health-title">Waiting for first scan</strong>
+            <span id="health-detail">Status data has not been published yet.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Fleet overview">
+        <article class="metric-card">
+          <span class="metric-label">MANAGED DEVICES</span>
+          <strong id="device-count">—</strong>
+          <span class="metric-note">From live inventory</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">SECURITY ADVISORIES</span>
+          <strong id="advisory-count">—</strong>
+          <span class="metric-note">Published by SOTI</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">DEVICES NEAR / PAST EOL</span>
+          <strong id="eol-count">—</strong>
+          <span class="metric-note">Based on available lifecycle dates</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">MOBICONTROL VERSION</span>
+          <strong class="metric-version" id="mobicontrol-version">Not reported</strong>
+          <span class="metric-note">When exposed by your API</span>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">THREAT INTELLIGENCE</p><h2>Security Advisories</h2></div>
+            <span class="count-pill" id="advisory-pill">0</span>
+          </div>
+          <p class="panel-intro">Vendor-published notifications. Applicability to your tenant must be verified against each advisory.</p>
+          <div id="advisory-list" class="data-list"><p class="empty-state">Waiting for scan data.</p></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">PLATFORM SUPPORT</p><h2>Product Lifecycle</h2></div>
+          </div>
+          <div id="product-lifecycle" class="data-list"><p class="empty-state">Waiting for scan data.</p></div>
+        </article>
+
+        <article class="panel panel-wide">
+          <div class="panel-heading">
+            <div><p class="eyebrow">FLEET INVENTORY</p><h2>Device OS Lifecycle</h2></div>
+            <span class="count-pill" id="os-summary-pill">0 devices</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Operating system</th><th>Devices</th><th>Lifecycle</th><th>End of support</th></tr></thead>
+              <tbody id="os-lifecycle"><tr><td colspan="4" class="empty-state">Waiting for scan data.</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel panel-wide">
+          <div class="panel-heading">
+            <div><p class="eyebrow">INVENTORY BREAKDOWN</p><h2>Device Summary</h2></div>
+          </div>
+          <div class="summary-grid">
+            <div><h3>By OS version</h3><div id="os-summary" class="compact-list"><p class="empty-state">No inventory data.</p></div></div>
+            <div><h3>By manufacturer</h3><div id="manufacturer-summary" class="compact-list"><p class="empty-state">No inventory data.</p></div></div>
+            <div><h3>By model</h3><div id="model-summary" class="compact-list"><p class="empty-state">No inventory data.</p></div></div>
+          </div>
+        </article>
+
+      </section>
+
+      <section class="source-notes" aria-label="Scan sources">
+        <strong>Scan coverage</strong>
+        <span id="source-status">Waiting for scan data.</span>
+        <span id="scan-error" class="scan-error" hidden></span>
+      </section>
+      <footer>Dashboard data refreshes every 5 minutes. Scans run in GitHub Actions every 6 hours.</footer>
+    </main>
+  </body>
+</html>

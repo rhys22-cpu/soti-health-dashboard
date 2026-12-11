@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { processData } from "./processData.js";
+
+const config = {
+  thresholds: { nearEolDays: 180, criticalDays: 90 },
+  osLifecycleProducts: { android: "android" }
+};
+
+function oneDevice(endDate) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + endDate);
+  return {
+    devices: [{ platform: "Android", osVersion: "14", manufacturer: "Example", model: "Phone" }],
+    advisories: [],
+    productLifecycle: [],
+    osLifecycle: { android: [{ cycle: "14", eol: date.toISOString().slice(0, 10) }] },
+    config,
+    mobiControlVersion: null
+  };
+}
+
+test("classifies OS support at the critical and near-EOL boundaries", () => {
+  assert.equal(processData(oneDevice(89)).deviceOsLifecycle[0].statusCode, "critical");
+  assert.equal(processData(oneDevice(90)).deviceOsLifecycle[0].statusCode, "near-eol");
+  assert.equal(processData(oneDevice(179)).deviceOsLifecycle[0].statusCode, "near-eol");
+  assert.equal(processData(oneDevice(180)).deviceOsLifecycle[0].statusCode, "supported");
+});
+
+test("marks expired support as EOL and counts every affected device", () => {
+  const result = processData(oneDevice(-2));
+  assert.equal(result.deviceOsLifecycle[0].statusCode, "eol");
+  assert.equal(result.eolDeviceCount, 1);
+  assert.equal(result.overallStatus, "red");
+});
+
+test("does not claim unknown lifecycle data is supported", () => {
+  const result = processData({
+    ...oneDevice(365),
+    osLifecycle: {}
+  });
+  assert.equal(result.deviceOsLifecycle[0].statusCode, "unknown");
+  assert.equal(result.overallStatus, "amber");
+});
+
+test("publishes aggregate inventory without retaining individual device records", () => {
+  const result = processData({
+    ...oneDevice(365),
+    osLifecycle: { android: [{ cycle: "14", eol: "2099-01-01" }] }
+  });
+
+  assert.equal(result.deviceCount, 1);
+  assert.deepEqual(result.deviceSummary, { "Android 14": 1 });
+  assert.equal(Object.hasOwn(result, "deviceInventory"), false);
+  assert.equal(Object.hasOwn(result, "deviceFieldMappings"), false);
+});

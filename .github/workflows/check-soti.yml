@@ -1,0 +1,51 @@
+name: Check SOTI health
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soti-health-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download project sources
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/main" \
+            --output "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" \
+            --directory "$GITHUB_WORKSPACE" --strip-components=1
+          cp status.json "$RUNNER_TEMP/status-before.json"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Scan SOTI and build status
+        run: node scripts/buildStatus.js
+        env:
+          SOTI_URL: ${{ secrets.SOTI_URL }}
+          SOTI_CLIENT_ID: ${{ secrets.SOTI_CLIENT_ID }}
+          SOTI_CLIENT_SECRET: ${{ secrets.SOTI_CLIENT_SECRET }}
+          SOTI_USERNAME: ${{ secrets.SOTI_USERNAME }}
+          SOTI_PASSWORD: ${{ secrets.SOTI_PASSWORD }}
+
+      - name: Publish status.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if cmp --silent status.json "$RUNNER_TEMP/status-before.json"; then
+            echo "status.json is unchanged."
+          else
+            node scripts/publishStatus.js
+          fi

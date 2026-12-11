@@ -1,0 +1,81 @@
+{
+  "api": {
+    "basePath": "/MobiControl/api",
+    "tokenPath": "/MobiControl/api/token",
+    "devicesPath": "/devices",
+    "acceptLanguage": "en-US",
+    "accessTokenField": "access_token",
+    "deviceCollectionFields": [
+      "items",
+      "data",
+      "value",
+      "results"
+    ],
+    "serverVersionFields": [
+      "version",
+      "productVersion",
+      "serverVersion"
+    ],
+    "deviceFieldMappings": {
+      "deviceName": [
+        "DeviceName",
+        "Device Name",
+        "FriendlyName",
+        "DisplayName",
+        "DeviceLabel",
+        "Name"
+      ],
+      "platform": [
+        "Platform",
+        "PlatformType",
+        "OperatingSystem",
+        "OperatingSystemType",
+        "Kind",
+        "OS"
+      ],
+      "osVersion": [
+        "OSVersion",
+        "OperatingSystemVersion",
+        "PlatformVersion",
+        "OS Version"
+      ],
+      "agentVersion": [
+        "AgentVersion",
+        "MobiControlAgentVersion",
+        "ClientVersion",
+        "AgentBuild",
+        "Agent"
+      ],
+      "manufacturer": [
+        "Manufacturer",
+        "Vendor",
+        "Make"
+      ],
+      "model": [
+        "Model",
+        "DeviceModel",
+        "ProductName",
+        "HardwareModel"
+      ]
+    },
+    "serverInfoPath": null,
+    "pageSize": 500,
+    "maxDevicePages": 200
+  },
+  "sources": {
+    "securityNotifications": "https://docs.soti.net/notifications/security-notifications/",
+    "productLifecycle": "https://pulse.soti.net/support/soti-mobicontrol/product-lifecycle/",
+    "osLifecycleApi": "https://endoflife.date/api"
+  },
+  "osLifecycleProducts": {
+    "android": "android",
+    "ios": "ios",
+    "ipados": "ios",
+    "windows": "windows",
+    "macos": "macos"
+  },
+  "thresholds": {
+    "nearEolDays": 180,
+    "criticalDays": 90
+  }
+}
