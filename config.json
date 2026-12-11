@@ -21,6 +21,13 @@
         "DeviceLabel",
         "Name"
       ],
+      "deviceId": [
+        "DeviceId",
+        "Device ID",
+        "DeviceIdentifier",
+        "Id",
+        "ID"
+      ],
       "platform": [
         "Platform",
         "PlatformType",
@@ -76,6 +83,7 @@
     "windows": "windows",
     "macos": "macos"
   },
+  "androidActiveVersions": ["14", "15", "16"],
   "thresholds": {
     "nearEolDays": 180,
     "criticalDays": 90
