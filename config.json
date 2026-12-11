@@ -84,6 +84,23 @@
     "macos": "macos"
   },
   "androidActiveVersions": ["14", "15", "16"],
+  "androidLifecycleOverrides": {
+    "14": {
+      "endOfSupport": "Oct 2026 (OEM Extended)",
+      "status": "Active / Supported",
+      "statusCode": "supported"
+    },
+    "15": {
+      "endOfSupport": "Oct 2027",
+      "status": "Active / Supported",
+      "statusCode": "supported"
+    },
+    "16": {
+      "endOfSupport": "Oct 2028",
+      "status": "Active / Supported",
+      "statusCode": "supported"
+    }
+  },
   "thresholds": {
     "nearEolDays": 180,
     "criticalDays": 90
