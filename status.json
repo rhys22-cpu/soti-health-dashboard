@@ -1,7 +1,7 @@
 {
   "overallStatus": "red",
-  "overallSummary": "No active SOTI threats match MobiControl Server 2025.1.5.1036.",
-  "lastChecked": "2026-12-11T16:52:15.728Z",
+  "overallSummary": "10,689 devices are running End-of-Life Android versions.",
+  "lastChecked": "2026-12-11T20:41:58.303Z",
   "deviceCount": 17526,
   "mobiControlVersion": "2025.1.5.1036",
   "vulnerabilities": [],
@@ -65,6 +65,7 @@
     {
       "osVersion": "Android 7.0",
       "deviceCount": 1450,
+      "hasKnownOs": true,
       "endOfSupport": "2019-10-01",
       "status": "End of Life",
       "statusCode": "eol",
@@ -73,6 +74,7 @@
     {
       "osVersion": "Android 8.1",
       "deviceCount": 830,
+      "hasKnownOs": true,
       "endOfSupport": "2021-01-10",
       "status": "End of Life",
       "statusCode": "eol",
@@ -81,6 +83,7 @@
     {
       "osVersion": "Android 9",
       "deviceCount": 1686,
+      "hasKnownOs": true,
       "endOfSupport": "2022-01-01",
       "status": "End of Life",
       "statusCode": "eol",
@@ -89,6 +92,7 @@
     {
       "osVersion": "Android 10",
       "deviceCount": 946,
+      "hasKnownOs": true,
       "endOfSupport": "2023-03-06",
       "status": "End of Life",
       "statusCode": "eol",
@@ -97,6 +101,7 @@
     {
       "osVersion": "Android 11",
       "deviceCount": 5682,
+      "hasKnownOs": true,
       "endOfSupport": "2024-02-05",
       "status": "End of Life",
       "statusCode": "eol",
@@ -105,6 +110,7 @@
     {
       "osVersion": "Android 12",
       "deviceCount": 90,
+      "hasKnownOs": true,
       "endOfSupport": "2025-03-03",
       "status": "End of Life",
       "statusCode": "eol",
@@ -113,6 +119,7 @@
     {
       "osVersion": "Android 13",
       "deviceCount": 5,
+      "hasKnownOs": true,
       "endOfSupport": "2026-03-02",
       "status": "End of Life",
       "statusCode": "eol",
@@ -128,12 +135,14 @@
     "Android 10": 946,
     "Android 12": 90,
     "Android 13": 5,
+    "Unknown / Unreported": 16,
     "Android 15": 6,
     "Android 16": 17
   },
   "manufacturerSummary": {
-    "samsung": 4959,
-    "Zebra Technologies": 12551
+    "Samsung": 4959,
+    "Zebra Technologies": 12551,
+    "Unknown / Unreported": 16
   },
   "modelSummary": {
     "SM-T580": 2248,
@@ -144,12 +153,210 @@
     "EC50": 4649,
     "TC51": 30,
     "EC55": 159,
+    "Unknown / Unreported": 16,
     "ET401": 3,
     "SM-A176B": 18,
     "MC93": 911,
     "SM-T515": 68,
     "TC56": 2,
     "WT6400": 5
+  },
+  "modelBreakdown": [
+    {
+      "osVersion": "Android 7.0",
+      "manufacturer": "Samsung",
+      "model": "SM-T580",
+      "deviceCount": 1450,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 11",
+      "manufacturer": "Samsung",
+      "model": "SM-T545",
+      "deviceCount": 784,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 9",
+      "manufacturer": "Samsung",
+      "model": "SM-T545",
+      "deviceCount": 1670,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 8.1",
+      "manufacturer": "Samsung",
+      "model": "SM-T580",
+      "deviceCount": 798,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 11",
+      "manufacturer": "Samsung",
+      "model": "SM-T505",
+      "deviceCount": 50,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 14",
+      "manufacturer": "Zebra Technologies",
+      "model": "TC22",
+      "deviceCount": 6788,
+      "lifecycleStatusCode": "supported"
+    },
+    {
+      "osVersion": "Android 10",
+      "manufacturer": "Samsung",
+      "model": "SM-T545",
+      "deviceCount": 28,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 12",
+      "manufacturer": "Samsung",
+      "model": "SM-T505",
+      "deviceCount": 87,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 13",
+      "manufacturer": "Samsung",
+      "model": "SM-G525F",
+      "deviceCount": 3,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 11",
+      "manufacturer": "Zebra Technologies",
+      "model": "EC50",
+      "deviceCount": 4646,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 8.1",
+      "manufacturer": "Zebra Technologies",
+      "model": "TC51",
+      "deviceCount": 30,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 14",
+      "manufacturer": "Zebra Technologies",
+      "model": "EC50",
+      "deviceCount": 3,
+      "lifecycleStatusCode": "supported"
+    },
+    {
+      "osVersion": "Android 11",
+      "manufacturer": "Zebra Technologies",
+      "model": "EC55",
+      "deviceCount": 159,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Unknown / Unreported",
+      "manufacturer": "Unknown / Unreported",
+      "model": "Unknown / Unreported",
+      "deviceCount": 16,
+      "lifecycleStatusCode": "unknown"
+    },
+    {
+      "osVersion": "Android 12",
+      "manufacturer": "Samsung",
+      "model": "SM-G525F",
+      "deviceCount": 3,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 15",
+      "manufacturer": "Zebra Technologies",
+      "model": "ET401",
+      "deviceCount": 3,
+      "lifecycleStatusCode": "supported"
+    },
+    {
+      "osVersion": "Android 15",
+      "manufacturer": "Samsung",
+      "model": "SM-A176B",
+      "deviceCount": 1,
+      "lifecycleStatusCode": "supported"
+    },
+    {
+      "osVersion": "Android 16",
+      "manufacturer": "Samsung",
+      "model": "SM-A176B",
+      "deviceCount": 17,
+      "lifecycleStatusCode": "supported"
+    },
+    {
+      "osVersion": "Android 10",
+      "manufacturer": "Zebra Technologies",
+      "model": "MC93",
+      "deviceCount": 909,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 14",
+      "manufacturer": "Zebra Technologies",
+      "model": "MC93",
+      "deviceCount": 2,
+      "lifecycleStatusCode": "supported"
+    },
+    {
+      "osVersion": "Android 15",
+      "manufacturer": "Zebra Technologies",
+      "model": "TC22",
+      "deviceCount": 2,
+      "lifecycleStatusCode": "supported"
+    },
+    {
+      "osVersion": "Android 9",
+      "manufacturer": "Samsung",
+      "model": "SM-T515",
+      "deviceCount": 16,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 11",
+      "manufacturer": "Samsung",
+      "model": "SM-T515",
+      "deviceCount": 43,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 10",
+      "manufacturer": "Samsung",
+      "model": "SM-T515",
+      "deviceCount": 9,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 13",
+      "manufacturer": "Zebra Technologies",
+      "model": "TC22",
+      "deviceCount": 2,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 8.1",
+      "manufacturer": "Zebra Technologies",
+      "model": "TC56",
+      "deviceCount": 2,
+      "lifecycleStatusCode": "eol"
+    },
+    {
+      "osVersion": "Android 14",
+      "manufacturer": "Zebra Technologies",
+      "model": "WT6400",
+      "deviceCount": 5,
+      "lifecycleStatusCode": "supported"
+    }
+  ],
+  "fleetLifecycleSummary": {
+    "supported": 6821,
+    "atRisk": 0,
+    "eol": 10689,
+    "unknown": 16
   },
   "deviceOsLifecycle": [
     {
@@ -211,24 +418,32 @@
     {
       "osVersion": "Android 14",
       "deviceCount": 6798,
-      "endOfSupport": "",
-      "status": "Unknown",
-      "statusCode": "unknown",
+      "endOfSupport": "TBC",
+      "status": "Active / Supported",
+      "statusCode": "supported",
       "daysRemaining": null
     },
     {
       "osVersion": "Android 15",
       "deviceCount": 6,
-      "endOfSupport": "",
-      "status": "Unknown",
-      "statusCode": "unknown",
+      "endOfSupport": "TBC",
+      "status": "Active / Supported",
+      "statusCode": "supported",
       "daysRemaining": null
     },
     {
       "osVersion": "Android 16",
       "deviceCount": 17,
-      "endOfSupport": "",
-      "status": "Unknown",
+      "endOfSupport": "TBC",
+      "status": "Active / Supported",
+      "statusCode": "supported",
+      "daysRemaining": null
+    },
+    {
+      "osVersion": "Unknown / Unreported",
+      "deviceCount": 16,
+      "endOfSupport": "TBC",
+      "status": "Unknown / Unreported",
       "statusCode": "unknown",
       "daysRemaining": null
     }
@@ -298,10 +513,10 @@
       "error": null,
       "deviceCount": 17526,
       "mappingWarnings": [
-        "Some devices have no value for osVersion (matched OSVersion).",
-        "Some devices have no value for agentVersion (matched AgentVersion).",
-        "Some devices have no value for manufacturer (matched Manufacturer).",
-        "Some devices have no value for model (matched Model)."
+        "16 device(s) have no value for osVersion (matched OSVersion).",
+        "16 device(s) have no value for agentVersion (matched AgentVersion).",
+        "16 device(s) have no value for manufacturer (matched Manufacturer).",
+        "16 device(s) have no value for model (matched Model)."
       ]
     },
     "securityNotifications": {
@@ -320,6 +535,176 @@
       "status": "ok",
       "error": null
     }
+  },
+  "inventoryDiagnostics": {
+    "missingAttributeCounts": {
+      "osVersion": 16,
+      "agentVersion": 16,
+      "manufacturer": 16,
+      "model": 16
+    },
+    "devices": [
+      {
+        "deviceId": "f375db664e6b05016ba28df8e800d38c",
+        "deviceName": "EC55 - 22343522502193",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "c5024497f9bfcd6d",
+        "deviceName": "SM-T505 00260",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "357612100613661",
+        "deviceName": "TabPro 03843",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "357612100609131",
+        "deviceName": "TabPro 03954",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "357612100622530",
+        "deviceName": "TabPro 04078",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "b2b94464c16a85bb",
+        "deviceName": "TabPro 04156",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "97297728958e7b60",
+        "deviceName": "TabPro 04160",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "357612100609768",
+        "deviceName": "TabPro 04256",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "9bd1d7f3ae136c26",
+        "deviceName": "TabPro 04380",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "0e13fd08f276fbad",
+        "deviceName": "TabPro 04381",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "359839766368326",
+        "deviceName": "Talkback 00247",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "359839766225286",
+        "deviceName": "Talkback 00252",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "f375db664e6b050140DA034Ab8cb1e23",
+        "deviceName": "TC22 - 25267525700524",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "f375db664e6b0501FA5C0138b1421b6b",
+        "deviceName": "TC22 - 25267525700566",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "351921581647148",
+        "deviceName": "XCover HDP 00302",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "351921583237211",
+        "deviceName": "XCover HDP 00318",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      }
+    ]
   },
   "serviceHealth": {
     "status": "green",
