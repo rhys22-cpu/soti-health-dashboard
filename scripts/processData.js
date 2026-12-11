@@ -157,10 +157,15 @@ export function processData({
     const cycle = versionCycle(item.version, cycles);
     const isLegacyAndroid81 = item.product === config.osLifecycleProducts.android
       && normalizeVersion(item.version) === "8.1";
-    const endOfSupport = isLegacyAndroid81
+    const reportedEndOfSupport = isLegacyAndroid81
       ? "2021-01-10"
       : cycle && typeof cycle.eol === "string" ? cycle.eol : "";
-    return { ...item, endOfSupport, ...lifecycleState(endOfSupport, thresholds, now) };
+    const hasEndOfSupport = Boolean(parseDate(reportedEndOfSupport));
+    const endOfSupport = hasEndOfSupport ? reportedEndOfSupport : "TBC";
+    const state = hasEndOfSupport
+      ? lifecycleState(endOfSupport, thresholds, now)
+      : { status: "Supported", statusCode: "supported", daysRemaining: null };
+    return { ...item, endOfSupport, ...state };
   }).sort((left, right) => left.osVersion.localeCompare(right.osVersion, undefined, { numeric: true, sensitivity: "base" }));
   const eolDevices = deviceOsLifecycle
     .filter((item) => ["eol", "critical", "near-eol"].includes(item.statusCode))
