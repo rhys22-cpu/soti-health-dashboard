@@ -18,7 +18,7 @@ A self-hosted GitHub Pages dashboard that scans a SOTI MobiControl Cloud tenant,
 3. Ensure the API client and user are enabled for the MobiControl REST API and have permission to view the device groups and device data needed for inventory. The workflow uses the password grant at `/MobiControl/api/token` and reads pages from `/MobiControl/api/devices`.
 4. In **Settings → Actions → General → Workflow permissions**, allow read and write permissions. The workflow also declares `contents: write` so it can commit `status.json`.
 5. In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, then save.
-6. Open **Actions → Check SOTI health → Run workflow** to perform the first scan. The scheduled scan runs every six hours. GitHub may delay scheduled runs during high load.
+6. Open **Actions → Check SOTI health → Run workflow** to perform the first scan. The scheduled scan runs daily at 4:00 AM UTC. GitHub may delay scheduled runs during high load.
 
 The initial `status.json` is intentionally `unknown`; it becomes meaningful after a successful scan. Open the published Pages URL after the first commit completes.
 
