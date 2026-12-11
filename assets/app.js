@@ -12,6 +12,7 @@ function text(value, fallback = "Not available") {
 
 function formatDate(value) {
   if (!value) return "Not reported";
+  if (/^[A-Za-z]{3} \d{4}(?: \(.+\))?$/.test(String(value))) return String(value);
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
 }
@@ -99,7 +100,10 @@ function renderServiceHealth(health, source) {
 }
 
 function formatPercent(count, total) {
-  return total ? `${(count / total * 100).toFixed(1)}%` : "0.0%";
+  if (!total) return "0.0%";
+  const percentage = count / total * 100;
+  if (count > 0 && percentage < 0.05) return "<0.1%";
+  return `${percentage.toFixed(1)}%`;
 }
 
 function completeOsLifecycle(items, total) {
@@ -154,12 +158,12 @@ function renderOsLifecycle(items, total) {
     const osCell = document.createElement("td");
     const osButton = element("button", "os-filter", text(item.osVersion));
     osButton.type = "button";
+    osButton.dataset.osFilter = item.osVersion;
     osButton.setAttribute("aria-pressed", String(modelFilters.osVersion === item.osVersion));
     osButton.title = `Filter models by ${item.osVersion}`;
     osButton.addEventListener("click", () => {
       modelFilters.osVersion = modelFilters.osVersion === item.osVersion ? null : item.osVersion;
       refreshModelExplorer();
-      renderOsLifecycle(items, total);
     });
     osCell.append(osButton);
     row.append(osCell, element("td", "", Number(item.deviceCount).toLocaleString()), element("td", "", formatPercent(item.deviceCount, total)));
@@ -215,6 +219,7 @@ function renderManufacturerBreakdown(values, total) {
   entries.forEach(([manufacturer, count]) => {
     const button = element("button", "manufacturer-filter");
     button.type = "button";
+    button.dataset.manufacturerFilter = manufacturer;
     button.setAttribute("aria-pressed", String(modelFilters.manufacturer === manufacturer));
     const label = element("span", "manufacturer-label", manufacturer);
     const value = element("span", "manufacturer-value", `${Number(count).toLocaleString()} · ${formatPercent(count, total)}`);
@@ -226,15 +231,75 @@ function renderManufacturerBreakdown(values, total) {
     button.addEventListener("click", () => {
       modelFilters.manufacturer = modelFilters.manufacturer === manufacturer ? null : manufacturer;
       refreshModelExplorer();
-      renderManufacturerBreakdown(values, total);
     });
     target.append(button);
+  });
+}
+
+function normalizeModelBreakdown(rows) {
+  const grouped = new Map();
+  rows.forEach((item) => {
+    const key = JSON.stringify([item.model, item.manufacturer]);
+    const group = grouped.get(key) || {
+      model: item.model,
+      manufacturer: item.manufacturer,
+      deviceCount: 0,
+      osBreakdown: new Map()
+    };
+    const osRows = Array.isArray(item.osBreakdown) ? item.osBreakdown : [item];
+    osRows.forEach((os) => {
+      const current = group.osBreakdown.get(os.osVersion) || {
+        osVersion: os.osVersion,
+        deviceCount: 0,
+        lifecycleStatusCode: os.lifecycleStatusCode || item.lifecycleStatusCode
+      };
+      current.deviceCount += Number(os.deviceCount || 0);
+      group.osBreakdown.set(os.osVersion, current);
+      group.deviceCount += Number(os.deviceCount || 0);
+    });
+    grouped.set(key, group);
+  });
+  return [...grouped.values()].map(({ osBreakdown, ...item }) => ({
+    ...item,
+    osBreakdown: [...osBreakdown.values()]
+  }));
+}
+
+function updateFilterButtonStates() {
+  document.querySelectorAll("[data-os-filter]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.osFilter === modelFilters.osVersion));
+  });
+  document.querySelectorAll("[data-manufacturer-filter]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.manufacturerFilter === modelFilters.manufacturer));
+  });
+}
+
+function renderActiveFilterPills() {
+  const target = document.getElementById("active-filter-pills");
+  target.replaceChildren();
+  const filters = [
+    ["manufacturer", "Manufacturer", modelFilters.manufacturer],
+    ["osVersion", "OS", modelFilters.osVersion]
+  ];
+  filters.filter(([, , value]) => value).forEach(([key, label, value]) => {
+    const pill = element("span", "active-filter-pill");
+    const remove = element("button", "", "×");
+    remove.type = "button";
+    remove.setAttribute("aria-label", `Remove ${label} filter: ${value}`);
+    pill.append(element("span", "", `${label}: ${value}`), remove);
+    remove.addEventListener("click", () => {
+      modelFilters[key] = null;
+      refreshModelExplorer();
+    });
+    target.append(pill);
   });
 }
 
 function refreshModelExplorer() {
   const target = document.getElementById("model-results");
   const summary = document.getElementById("model-filter-summary");
+  updateFilterButtonStates();
+  renderActiveFilterPills();
   const activeFilters = [
     modelFilters.osVersion,
     modelFilters.manufacturer
@@ -242,12 +307,20 @@ function refreshModelExplorer() {
   summary.textContent = activeFilters.length ? `Filtered by ${activeFilters.join(" · ")}` : "All operating systems and manufacturers";
 
   const search = modelFilters.search.trim().toLocaleLowerCase();
-  const items = currentModelBreakdown.filter((item) => (
-    (!modelFilters.osVersion || item.osVersion === modelFilters.osVersion)
+  const items = currentModelBreakdown.map((item) => {
+    const osBreakdown = item.osBreakdown.filter((os) => (
+      (!modelFilters.osVersion || os.osVersion === modelFilters.osVersion)
+      && (modelFilters.mode !== "eol" || os.lifecycleStatusCode === "eol")
+    ));
+    return {
+      ...item,
+      osBreakdown,
+      deviceCount: osBreakdown.reduce((sum, os) => sum + Number(os.deviceCount || 0), 0)
+    };
+  }).filter((item) => item.deviceCount > 0
     && (!modelFilters.manufacturer || item.manufacturer === modelFilters.manufacturer)
-    && (modelFilters.mode !== "eol" || item.lifecycleStatusCode === "eol")
-    && (!search || item.model.toLocaleLowerCase().includes(search))
-  )).sort((left, right) => right.deviceCount - left.deviceCount || left.model.localeCompare(right.model));
+    && (!search || `${item.model} ${item.manufacturer}`.toLocaleLowerCase().includes(search)))
+    .sort((left, right) => right.deviceCount - left.deviceCount || left.model.localeCompare(right.model));
   target.replaceChildren();
   if (!modelDataAvailable) {
     target.append(element("p", "empty-state", "Model drill-down data will be available after the next inventory scan."));
@@ -260,9 +333,17 @@ function refreshModelExplorer() {
   items.forEach((item) => {
     const row = element("div", "model-row");
     const details = element("div", "model-details");
-    details.append(element("strong", "", item.model));
-    details.append(element("span", "", `${item.osVersion} · ${item.manufacturer}`));
-    row.append(details, element("span", "model-count", Number(item.deviceCount).toLocaleString()));
+    details.append(element("strong", "", `${item.model} · ${item.manufacturer}`));
+    const badges = element("div", "os-breakdown-badges");
+    item.osBreakdown
+      .sort((left, right) => left.osVersion.localeCompare(right.osVersion, undefined, { numeric: true, sensitivity: "base" }))
+      .forEach((os) => {
+        const badge = element("span", "os-breakdown-badge", `${os.osVersion}: ${Number(os.deviceCount).toLocaleString()}`);
+        badge.dataset.state = os.lifecycleStatusCode;
+        badges.append(badge);
+      });
+    details.append(badges);
+    row.append(details, element("span", "model-count", `${Number(item.deviceCount).toLocaleString()} total`));
     target.append(row);
   });
 }
@@ -306,7 +387,7 @@ function render(status) {
   renderOsLifecycle(osLifecycle, totalDevices);
   renderFleetLifecycle(status.fleetLifecycleSummary || deriveFleetLifecycleSummary(osLifecycle), totalDevices);
   renderManufacturerBreakdown(completeSummary(status.manufacturerSummary, totalDevices), totalDevices);
-  currentModelBreakdown = status.modelBreakdown || [];
+  currentModelBreakdown = normalizeModelBreakdown(status.modelBreakdown || []);
   modelDataAvailable = Array.isArray(status.modelBreakdown);
   refreshModelExplorer();
 
