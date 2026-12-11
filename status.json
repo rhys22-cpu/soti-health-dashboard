@@ -1,8 +1,8 @@
 {
   "overallStatus": "red",
   "overallSummary": "10,689 devices are running End-of-Life Android versions.",
-  "lastChecked": "2026-12-11T20:41:58.303Z",
-  "deviceCount": 17526,
+  "lastChecked": "2026-12-11T20:58:50.995Z",
+  "deviceCount": 17525,
   "mobiControlVersion": "2025.1.5.1036",
   "vulnerabilities": [],
   "productLifecycle": [
@@ -135,14 +135,14 @@
     "Android 10": 946,
     "Android 12": 90,
     "Android 13": 5,
-    "Unknown / Unreported": 16,
     "Android 15": 6,
-    "Android 16": 17
+    "Android 16": 17,
+    "Unknown / Unreported": 15
   },
   "manufacturerSummary": {
     "Samsung": 4959,
     "Zebra Technologies": 12551,
-    "Unknown / Unreported": 16
+    "Unknown / Unreported": 15
   },
   "modelSummary": {
     "SM-T580": 2248,
@@ -153,210 +153,261 @@
     "EC50": 4649,
     "TC51": 30,
     "EC55": 159,
-    "Unknown / Unreported": 16,
     "ET401": 3,
     "SM-A176B": 18,
     "MC93": 911,
+    "Unknown / Unreported": 15,
     "SM-T515": 68,
     "TC56": 2,
     "WT6400": 5
   },
   "modelBreakdown": [
     {
-      "osVersion": "Android 7.0",
       "manufacturer": "Samsung",
       "model": "SM-T580",
-      "deviceCount": 1450,
-      "lifecycleStatusCode": "eol"
+      "deviceCount": 2248,
+      "osBreakdown": [
+        {
+          "osVersion": "Android 7.0",
+          "deviceCount": 1450,
+          "lifecycleStatusCode": "eol"
+        },
+        {
+          "osVersion": "Android 8.1",
+          "deviceCount": 798,
+          "lifecycleStatusCode": "eol"
+        }
+      ]
     },
     {
-      "osVersion": "Android 11",
       "manufacturer": "Samsung",
       "model": "SM-T545",
-      "deviceCount": 784,
-      "lifecycleStatusCode": "eol"
+      "deviceCount": 2482,
+      "osBreakdown": [
+        {
+          "osVersion": "Android 11",
+          "deviceCount": 784,
+          "lifecycleStatusCode": "eol"
+        },
+        {
+          "osVersion": "Android 9",
+          "deviceCount": 1670,
+          "lifecycleStatusCode": "eol"
+        },
+        {
+          "osVersion": "Android 10",
+          "deviceCount": 28,
+          "lifecycleStatusCode": "eol"
+        }
+      ]
     },
     {
-      "osVersion": "Android 9",
-      "manufacturer": "Samsung",
-      "model": "SM-T545",
-      "deviceCount": 1670,
-      "lifecycleStatusCode": "eol"
-    },
-    {
-      "osVersion": "Android 8.1",
-      "manufacturer": "Samsung",
-      "model": "SM-T580",
-      "deviceCount": 798,
-      "lifecycleStatusCode": "eol"
-    },
-    {
-      "osVersion": "Android 11",
       "manufacturer": "Samsung",
       "model": "SM-T505",
-      "deviceCount": 50,
-      "lifecycleStatusCode": "eol"
+      "deviceCount": 137,
+      "osBreakdown": [
+        {
+          "osVersion": "Android 11",
+          "deviceCount": 50,
+          "lifecycleStatusCode": "eol"
+        },
+        {
+          "osVersion": "Android 12",
+          "deviceCount": 87,
+          "lifecycleStatusCode": "eol"
+        }
+      ]
     },
     {
-      "osVersion": "Android 14",
       "manufacturer": "Zebra Technologies",
       "model": "TC22",
-      "deviceCount": 6788,
-      "lifecycleStatusCode": "supported"
+      "deviceCount": 6792,
+      "osBreakdown": [
+        {
+          "osVersion": "Android 14",
+          "deviceCount": 6788,
+          "lifecycleStatusCode": "supported"
+        },
+        {
+          "osVersion": "Android 15",
+          "deviceCount": 2,
+          "lifecycleStatusCode": "supported"
+        },
+        {
+          "osVersion": "Android 13",
+          "deviceCount": 2,
+          "lifecycleStatusCode": "eol"
+        }
+      ]
     },
     {
-      "osVersion": "Android 10",
-      "manufacturer": "Samsung",
-      "model": "SM-T545",
-      "deviceCount": 28,
-      "lifecycleStatusCode": "eol"
-    },
-    {
-      "osVersion": "Android 12",
-      "manufacturer": "Samsung",
-      "model": "SM-T505",
-      "deviceCount": 87,
-      "lifecycleStatusCode": "eol"
-    },
-    {
-      "osVersion": "Android 13",
       "manufacturer": "Samsung",
       "model": "SM-G525F",
-      "deviceCount": 3,
-      "lifecycleStatusCode": "eol"
+      "deviceCount": 6,
+      "osBreakdown": [
+        {
+          "osVersion": "Android 13",
+          "deviceCount": 3,
+          "lifecycleStatusCode": "eol"
+        },
+        {
+          "osVersion": "Android 12",
+          "deviceCount": 3,
+          "lifecycleStatusCode": "eol"
+        }
+      ]
     },
     {
-      "osVersion": "Android 11",
       "manufacturer": "Zebra Technologies",
       "model": "EC50",
-      "deviceCount": 4646,
-      "lifecycleStatusCode": "eol"
+      "deviceCount": 4649,
+      "osBreakdown": [
+        {
+          "osVersion": "Android 11",
+          "deviceCount": 4646,
+          "lifecycleStatusCode": "eol"
+        },
+        {
+          "osVersion": "Android 14",
+          "deviceCount": 3,
+          "lifecycleStatusCode": "supported"
+        }
+      ]
     },
     {
-      "osVersion": "Android 8.1",
       "manufacturer": "Zebra Technologies",
       "model": "TC51",
       "deviceCount": 30,
-      "lifecycleStatusCode": "eol"
+      "osBreakdown": [
+        {
+          "osVersion": "Android 8.1",
+          "deviceCount": 30,
+          "lifecycleStatusCode": "eol"
+        }
+      ]
     },
     {
-      "osVersion": "Android 14",
-      "manufacturer": "Zebra Technologies",
-      "model": "EC50",
-      "deviceCount": 3,
-      "lifecycleStatusCode": "supported"
-    },
-    {
-      "osVersion": "Android 11",
       "manufacturer": "Zebra Technologies",
       "model": "EC55",
       "deviceCount": 159,
-      "lifecycleStatusCode": "eol"
+      "osBreakdown": [
+        {
+          "osVersion": "Android 11",
+          "deviceCount": 159,
+          "lifecycleStatusCode": "eol"
+        }
+      ]
     },
     {
-      "osVersion": "Unknown / Unreported",
-      "manufacturer": "Unknown / Unreported",
-      "model": "Unknown / Unreported",
-      "deviceCount": 16,
-      "lifecycleStatusCode": "unknown"
-    },
-    {
-      "osVersion": "Android 12",
-      "manufacturer": "Samsung",
-      "model": "SM-G525F",
-      "deviceCount": 3,
-      "lifecycleStatusCode": "eol"
-    },
-    {
-      "osVersion": "Android 15",
       "manufacturer": "Zebra Technologies",
       "model": "ET401",
       "deviceCount": 3,
-      "lifecycleStatusCode": "supported"
+      "osBreakdown": [
+        {
+          "osVersion": "Android 15",
+          "deviceCount": 3,
+          "lifecycleStatusCode": "supported"
+        }
+      ]
     },
     {
-      "osVersion": "Android 15",
       "manufacturer": "Samsung",
       "model": "SM-A176B",
-      "deviceCount": 1,
-      "lifecycleStatusCode": "supported"
+      "deviceCount": 18,
+      "osBreakdown": [
+        {
+          "osVersion": "Android 15",
+          "deviceCount": 1,
+          "lifecycleStatusCode": "supported"
+        },
+        {
+          "osVersion": "Android 16",
+          "deviceCount": 17,
+          "lifecycleStatusCode": "supported"
+        }
+      ]
     },
     {
-      "osVersion": "Android 16",
-      "manufacturer": "Samsung",
-      "model": "SM-A176B",
-      "deviceCount": 17,
-      "lifecycleStatusCode": "supported"
-    },
-    {
-      "osVersion": "Android 10",
       "manufacturer": "Zebra Technologies",
       "model": "MC93",
-      "deviceCount": 909,
-      "lifecycleStatusCode": "eol"
+      "deviceCount": 911,
+      "osBreakdown": [
+        {
+          "osVersion": "Android 10",
+          "deviceCount": 909,
+          "lifecycleStatusCode": "eol"
+        },
+        {
+          "osVersion": "Android 14",
+          "deviceCount": 2,
+          "lifecycleStatusCode": "supported"
+        }
+      ]
     },
     {
-      "osVersion": "Android 14",
-      "manufacturer": "Zebra Technologies",
-      "model": "MC93",
-      "deviceCount": 2,
-      "lifecycleStatusCode": "supported"
+      "manufacturer": "Unknown / Unreported",
+      "model": "Unknown / Unreported",
+      "deviceCount": 15,
+      "osBreakdown": [
+        {
+          "osVersion": "Unknown / Unreported",
+          "deviceCount": 15,
+          "lifecycleStatusCode": "unknown"
+        }
+      ]
     },
     {
-      "osVersion": "Android 15",
-      "manufacturer": "Zebra Technologies",
-      "model": "TC22",
-      "deviceCount": 2,
-      "lifecycleStatusCode": "supported"
-    },
-    {
-      "osVersion": "Android 9",
       "manufacturer": "Samsung",
       "model": "SM-T515",
-      "deviceCount": 16,
-      "lifecycleStatusCode": "eol"
+      "deviceCount": 68,
+      "osBreakdown": [
+        {
+          "osVersion": "Android 9",
+          "deviceCount": 16,
+          "lifecycleStatusCode": "eol"
+        },
+        {
+          "osVersion": "Android 11",
+          "deviceCount": 43,
+          "lifecycleStatusCode": "eol"
+        },
+        {
+          "osVersion": "Android 10",
+          "deviceCount": 9,
+          "lifecycleStatusCode": "eol"
+        }
+      ]
     },
     {
-      "osVersion": "Android 11",
-      "manufacturer": "Samsung",
-      "model": "SM-T515",
-      "deviceCount": 43,
-      "lifecycleStatusCode": "eol"
-    },
-    {
-      "osVersion": "Android 10",
-      "manufacturer": "Samsung",
-      "model": "SM-T515",
-      "deviceCount": 9,
-      "lifecycleStatusCode": "eol"
-    },
-    {
-      "osVersion": "Android 13",
-      "manufacturer": "Zebra Technologies",
-      "model": "TC22",
-      "deviceCount": 2,
-      "lifecycleStatusCode": "eol"
-    },
-    {
-      "osVersion": "Android 8.1",
       "manufacturer": "Zebra Technologies",
       "model": "TC56",
       "deviceCount": 2,
-      "lifecycleStatusCode": "eol"
+      "osBreakdown": [
+        {
+          "osVersion": "Android 8.1",
+          "deviceCount": 2,
+          "lifecycleStatusCode": "eol"
+        }
+      ]
     },
     {
-      "osVersion": "Android 14",
       "manufacturer": "Zebra Technologies",
       "model": "WT6400",
       "deviceCount": 5,
-      "lifecycleStatusCode": "supported"
+      "osBreakdown": [
+        {
+          "osVersion": "Android 14",
+          "deviceCount": 5,
+          "lifecycleStatusCode": "supported"
+        }
+      ]
     }
   ],
   "fleetLifecycleSummary": {
     "supported": 6821,
     "atRisk": 0,
     "eol": 10689,
-    "unknown": 16
+    "unknown": 15
   },
   "deviceOsLifecycle": [
     {
@@ -418,7 +469,7 @@
     {
       "osVersion": "Android 14",
       "deviceCount": 6798,
-      "endOfSupport": "TBC",
+      "endOfSupport": "Oct 2026 (OEM Extended)",
       "status": "Active / Supported",
       "statusCode": "supported",
       "daysRemaining": null
@@ -426,7 +477,7 @@
     {
       "osVersion": "Android 15",
       "deviceCount": 6,
-      "endOfSupport": "TBC",
+      "endOfSupport": "Oct 2027",
       "status": "Active / Supported",
       "statusCode": "supported",
       "daysRemaining": null
@@ -434,14 +485,14 @@
     {
       "osVersion": "Android 16",
       "deviceCount": 17,
-      "endOfSupport": "TBC",
+      "endOfSupport": "Oct 2028",
       "status": "Active / Supported",
       "statusCode": "supported",
       "daysRemaining": null
     },
     {
       "osVersion": "Unknown / Unreported",
-      "deviceCount": 16,
+      "deviceCount": 15,
       "endOfSupport": "TBC",
       "status": "Unknown / Unreported",
       "statusCode": "unknown",
@@ -511,12 +562,12 @@
     "inventory": {
       "status": "partial",
       "error": null,
-      "deviceCount": 17526,
+      "deviceCount": 17525,
       "mappingWarnings": [
-        "16 device(s) have no value for osVersion (matched OSVersion).",
-        "16 device(s) have no value for agentVersion (matched AgentVersion).",
-        "16 device(s) have no value for manufacturer (matched Manufacturer).",
-        "16 device(s) have no value for model (matched Model)."
+        "15 device(s) have no value for osVersion (matched OSVersion).",
+        "15 device(s) have no value for agentVersion (matched AgentVersion).",
+        "15 device(s) have no value for manufacturer (matched Manufacturer).",
+        "15 device(s) have no value for model (matched Model)."
       ]
     },
     "securityNotifications": {
@@ -538,22 +589,12 @@
   },
   "inventoryDiagnostics": {
     "missingAttributeCounts": {
-      "osVersion": 16,
-      "agentVersion": 16,
-      "manufacturer": 16,
-      "model": 16
+      "osVersion": 15,
+      "agentVersion": 15,
+      "manufacturer": 15,
+      "model": 15
     },
     "devices": [
-      {
-        "deviceId": "f375db664e6b05016ba28df8e800d38c",
-        "deviceName": "EC55 - 22343522502193",
-        "missingFields": [
-          "osVersion",
-          "agentVersion",
-          "manufacturer",
-          "model"
-        ]
-      },
       {
         "deviceId": "c5024497f9bfcd6d",
         "deviceName": "SM-T505 00260",
