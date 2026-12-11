@@ -29,6 +29,72 @@ function versionCycle(version, cycles) {
   return cycles.find((entry) => normalizeVersion(entry.cycle) === major || normalizeVersion(entry.cycle) === normalizeVersion(version));
 }
 
+export const MOBICONTROL_SERVER_VERSION = "2025.1.5.1036";
+
+function isActiveThreat(advisory) {
+  const status = String(advisory.status || "").trim();
+  return /^(active|open|unresolved|in progress|true|yes)$/i.test(status);
+}
+
+function compareVersions(left, right) {
+  const leftParts = String(left).split(".").map(Number);
+  const rightParts = String(right).split(".").map(Number);
+  for (let index = 0; index < Math.max(leftParts.length, rightParts.length); index += 1) {
+    const difference = (leftParts[index] || 0) - (rightParts[index] || 0);
+    if (difference) return Math.sign(difference);
+  }
+  return 0;
+}
+
+export function isVersionRelevant(versionInformation, targetVersion) {
+  const information = String(versionInformation || "");
+  const escapedVersion = targetVersion.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const exact = new RegExp(`(?<![\\d.])${escapedVersion}(?![\\d.])`, "i");
+  const exactMatch = exact.exec(information);
+  if (exactMatch) {
+    const before = information.slice(Math.max(0, exactMatch.index - 40), exactMatch.index);
+    if (/(?:fixed|patched|resolved)\s+(?:in|with)\s*$/i.test(before)) return false;
+    const boundary = before.match(/(<=|>=|<|>|prior to|before|less than|older than|earlier than|after|greater than|newer than)\s*$/i);
+    if (boundary) return boundary[1] === "<=" || boundary[1] === ">=" ? true : false;
+    return true;
+  }
+
+  const targetParts = targetVersion.split(".");
+  const wildcard = new RegExp(
+    `(?<![\\d.])${targetParts.slice(0, -1).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\.")}\\.(?:x|\\*)`,
+    "i"
+  );
+  if (wildcard.test(information)) return true;
+
+  const versions = [...information.matchAll(/\b\d+(?:\.\d+){1,3}\b/g)].map((match) => match[0]);
+  const range = information.match(/(\d+(?:\.\d+){1,3})\s*(?:-|–|to|through)\s*(\d+(?:\.\d+){1,3})/i);
+  if (range) {
+    return compareVersions(targetVersion, range[1]) >= 0
+      && compareVersions(targetVersion, range[2]) <= 0;
+  }
+
+  const comparator = information.match(/(<=|>=|<|>|before|prior to|earlier than|up to|through|from)\s*(\d+(?:\.\d+){1,3})/i);
+  if (comparator) {
+    const comparison = compareVersions(targetVersion, comparator[2]);
+    if (/^(?:<|before|prior to|earlier than)$/i.test(comparator[1])) return comparison < 0;
+    if (/^(?:<=|up to|through)$/i.test(comparator[1])) return comparison <= 0;
+    if (/^(?:>|from)$/i.test(comparator[1])) return comparison >= 0;
+    if (comparator[1] === ">=") return comparison >= 0;
+    return comparison > 0;
+  }
+
+  return versions.some((version) => normalizeVersion(version) === targetVersion);
+}
+
+export function filterRelevantActiveThreats(advisories, targetVersion = MOBICONTROL_SERVER_VERSION) {
+  return advisories.filter((advisory) => {
+    const product = `${advisory.product || ""} ${advisory.title || ""}`;
+    return isActiveThreat(advisory)
+      && /mobicontrol/i.test(product)
+      && isVersionRelevant(advisory.versionInformation, targetVersion);
+  });
+}
+
 function compareAdvisories(advisories) {
   let status = "green";
   if (advisories.some((item) => /critical|high/i.test(item.severity))) return "red";
@@ -41,8 +107,7 @@ export function processData({
   advisories,
   productLifecycle,
   osLifecycle,
-  config,
-  mobiControlVersion
+  config
 }) {
   const now = new Date();
   const thresholds = config.thresholds;
@@ -59,9 +124,7 @@ export function processData({
     const state = lifecycleState(product.endOfSupport, thresholds, now);
     return { ...product, ...state };
   });
-  const matchingProduct = mobiControlVersion
-    ? productRows.find((product) => normalizeVersion(product.version) === normalizeVersion(mobiControlVersion))
-    : null;
+  const relevantAdvisories = filterRelevantActiveThreats(advisories);
 
   const osCounts = new Map();
   for (const device of devices) {
@@ -75,27 +138,27 @@ export function processData({
     const cycle = versionCycle(item.version, cycles);
     const endOfSupport = cycle && typeof cycle.eol === "string" ? cycle.eol : "";
     return { ...item, endOfSupport, ...lifecycleState(endOfSupport, thresholds, now) };
-  });
+  }).sort((left, right) => left.osVersion.localeCompare(right.osVersion, undefined, { numeric: true, sensitivity: "base" }));
   const eolDevices = deviceOsLifecycle
     .filter((item) => ["eol", "critical", "near-eol"].includes(item.statusCode))
     .map(({ osVersion, deviceCount, status, statusCode, endOfSupport, daysRemaining }) => ({
       osVersion, deviceCount, status, statusCode, endOfSupport, daysRemaining
     }));
 
-  let overallStatus = compareAdvisories(advisories);
+  let overallStatus = compareAdvisories(relevantAdvisories);
   const allLifecycle = [...productRows, ...deviceOsLifecycle];
   if (allLifecycle.some((item) => item.statusCode === "eol" || item.statusCode === "critical")) overallStatus = "red";
   else if (allLifecycle.some((item) => item.statusCode === "near-eol" || item.statusCode === "unknown") && overallStatus === "green") overallStatus = "amber";
 
   return {
     overallStatus,
-    overallSummary: matchingProduct
-      ? `MobiControl ${mobiControlVersion} lifecycle is ${matchingProduct.status.toLowerCase()}; advisory applicability is not confirmed by version matching.`
-      : "Advisories are vendor notifications, not confirmed tenant exposure. Product version or lifecycle matching is incomplete.",
+    overallSummary: relevantAdvisories.length
+      ? `${relevantAdvisories.length} active threat(s) match MobiControl Server ${MOBICONTROL_SERVER_VERSION}.`
+      : `No active SOTI threats match MobiControl Server ${MOBICONTROL_SERVER_VERSION}.`,
     lastChecked: now.toISOString(),
     deviceCount: devices.length,
-    mobiControlVersion: mobiControlVersion || null,
-    vulnerabilities: advisories,
+    mobiControlVersion: MOBICONTROL_SERVER_VERSION,
+    vulnerabilities: relevantAdvisories,
     productLifecycle: productRows,
     deviceSummary,
     manufacturerSummary,

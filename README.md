@@ -24,11 +24,11 @@ The initial `status.json` is intentionally `unknown`; it becomes meaningful afte
 
 ## Configuration and data behavior
 
-Edit `config.json` to adjust the MobiControl API paths, page limits, data sources, or lifecycle thresholds. The API base defaults to `/MobiControl/api`; `SOTI_URL` can be a tenant hostname or an HTTPS URL. If your tenant exposes a MobiControl server-version endpoint, set `api.serverInfoPath` to its path relative to the API base; the version card otherwise says it was not reported.
+Edit `config.json` to adjust the MobiControl API paths, page limits, data sources, or lifecycle thresholds. The API base defaults to `/MobiControl/api`; `SOTI_URL` can be a tenant hostname or an HTTPS URL. MobiControl Server is pinned to version `2025.1.5.1036`; the scan makes no API call to discover its version.
 
 Device properties are discovered from the inventory response and normalized through `api.deviceFieldMappings`. Each field is an ordered list of candidate API property names; matching ignores case and punctuation and searches nested objects. If SOTI changes a property name, add the new name to the corresponding list in `config.json`. The resolved property paths and any unmapped or empty fields are reported in the dashboard and `status.json`. The collection wrapper, access-token property, optional version properties, and API `acceptLanguage` are configurable under `api` as well.
 
-Security notifications and product lifecycle information are fetched from the SOTI URLs in the config. Device operating-system support dates are fetched from the public, community-maintained endoflife.date API for Android, iOS/iPadOS, Windows, and macOS. This project has no paid service or runtime package dependency. Modify `osLifecycleProducts` if your fleet uses other operating systems.
+Security notifications and product lifecycle information are fetched from the SOTI URLs in the config. Threat Intelligence includes only notifications explicitly marked active whose MobiControl product/version information matches the pinned server version; no matching active threats displays green. Device OS summaries and the OS lifecycle table are ordered by operating-system name, not device count. Device operating-system support dates are fetched from the public, community-maintained endoflife.date API for Android, iOS/iPadOS, Windows, and macOS. This project has no paid service or runtime package dependency. Modify `osLifecycleProducts` if your fleet uses other operating systems.
 
 The scanner:
 

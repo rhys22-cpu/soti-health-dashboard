@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { processData } from "./processData.js";
+import {
+  filterRelevantActiveThreats,
+  isVersionRelevant,
+  MOBICONTROL_SERVER_VERSION,
+  processData
+} from "./processData.js";
 
 const config = {
   thresholds: { nearEolDays: 180, criticalDays: 90 },
@@ -53,4 +58,72 @@ test("publishes aggregate inventory without retaining individual device records"
   assert.deepEqual(result.deviceSummary, { "Android 14": 1 });
   assert.equal(Object.hasOwn(result, "deviceInventory"), false);
   assert.equal(Object.hasOwn(result, "deviceFieldMappings"), false);
+});
+
+test("pins the MobiControl server version and filters threats to active, relevant notices", () => {
+  const advisories = [
+    {
+      status: "Active",
+      product: "SOTI MobiControl",
+      versionInformation: `Affected version ${MOBICONTROL_SERVER_VERSION}`,
+      severity: "High"
+    },
+    {
+      status: "Resolved",
+      product: "SOTI MobiControl",
+      versionInformation: `Affected version ${MOBICONTROL_SERVER_VERSION}`,
+      severity: "Critical"
+    },
+    {
+      status: "Active",
+      product: "SOTI MobiControl",
+      versionInformation: "Affected versions prior to 2025.1.5.1036",
+      severity: "Critical"
+    },
+    {
+      status: "Active",
+      product: "Another product",
+      versionInformation: `Affected version ${MOBICONTROL_SERVER_VERSION}`,
+      severity: "Critical"
+    }
+  ];
+
+  assert.equal(MOBICONTROL_SERVER_VERSION, "2025.1.5.1036");
+  assert.deepEqual(filterRelevantActiveThreats(advisories), [advisories[0]]);
+  assert.equal(isVersionRelevant(`Fixed in ${MOBICONTROL_SERVER_VERSION}`, MOBICONTROL_SERVER_VERSION), false);
+  assert.equal(isVersionRelevant(`Versions up to ${MOBICONTROL_SERVER_VERSION}`, MOBICONTROL_SERVER_VERSION), true);
+});
+
+test("shows no matching active threats as green", () => {
+  const result = processData({
+    devices: [],
+    advisories: [{
+      status: "Resolved",
+      product: "SOTI MobiControl",
+      versionInformation: `Affected version ${MOBICONTROL_SERVER_VERSION}`,
+      severity: "Critical"
+    }],
+    productLifecycle: [],
+    osLifecycle: {},
+    config
+  });
+
+  assert.deepEqual(result.vulnerabilities, []);
+  assert.equal(result.overallStatus, "green");
+});
+
+test("sorts device OS lifecycle rows alphabetically rather than by count", () => {
+  const result = processData({
+    devices: [
+      { platform: "Windows", osVersion: "11", manufacturer: "A", model: "A" },
+      { platform: "Android", osVersion: "14", manufacturer: "B", model: "B" },
+      { platform: "Android", osVersion: "14", manufacturer: "B", model: "B" }
+    ],
+    advisories: [],
+    productLifecycle: [],
+    osLifecycle: {},
+    config: { ...config, osLifecycleProducts: {} }
+  });
+
+  assert.deepEqual(result.deviceOsLifecycle.map((item) => item.osVersion), ["Android 14", "Windows 11"]);
 });

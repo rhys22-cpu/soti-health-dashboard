@@ -31,6 +31,7 @@ export async function getSecurityNotifications(url) {
       advisories.push({
         cve: cve.toUpperCase(),
         title: findCell(cells, headers, [/title/, /summary/]) || cve,
+        status: findCell(cells, headers, [/status/, /state/, /active/]) || "Unknown",
         severity: findCell(cells, headers, [/severity/, /risk/]) || "Unspecified",
         product: findCell(cells, headers, [/product/, /application/]) || "Not specified",
         versionInformation: findCell(cells, headers, [/version/, /affected/]) || "Not specified",
@@ -47,9 +48,11 @@ export async function getSecurityNotifications(url) {
       const index = text.toLowerCase().indexOf(cve.toLowerCase());
       const context = text.slice(Math.max(0, index - 180), Math.min(text.length, index + 420));
       const severity = context.match(/\b(critical|high|medium|moderate|low)\b/i)?.[0] || "Unspecified";
+      const status = context.match(/\b(active|inactive|resolved|closed|unresolved)\b/i)?.[0] || "Unknown";
       advisories.push({
         cve: cve.toUpperCase(),
         title: cve.toUpperCase(),
+        status,
         severity,
         product: "See SOTI notification",
         versionInformation: context,

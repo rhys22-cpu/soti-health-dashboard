@@ -48,6 +48,9 @@ h1 { margin: 0; font-size: clamp(29px, 4vw, 42px); letter-spacing: -.045em; line
 h2 { margin: 0; font-size: 18px; letter-spacing: -.025em; }
 .panel-intro { margin: 12px 0 17px; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .count-pill { padding: 5px 9px; border-radius: 20px; background: #edf3f5; color: #355866; font-size: 11px; font-weight: 750; white-space: nowrap; }
+.count-pill[data-state="supported"] { background: #e6f4ed; color: #176b4b; }
+.count-pill[data-state="near-eol"] { background: #fff1d9; color: #875000; }
+.count-pill[data-state="unknown"] { background: #edf0f2; color: #5d6871; }
 .data-list { display: grid; gap: 9px; }
 .advisory { padding: 12px 13px; border: 1px solid var(--line); border-radius: 8px; }
 .advisory-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

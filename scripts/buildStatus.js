@@ -4,26 +4,9 @@ import { getDevices } from "./getDevices.js";
 import { getProductLifecycle, getOsLifecycleData } from "./getLifecycleData.js";
 import { getSecurityNotifications } from "./getSecurityNotifications.js";
 import { processData } from "./processData.js";
-import { fetchJson } from "./http.js";
-import { findConfiguredValue } from "./fieldMappings.js";
 
 const config = JSON.parse(await readFile(new URL("../config.json", import.meta.url), "utf8"));
 const statusPath = new URL("../status.json", import.meta.url);
-
-async function optionalMobiControlVersion(settings, token, path) {
-  if (!path) return null;
-  const url = new URL(`${settings.apiBaseUrl}${path}`);
-  try {
-    const payload = await fetchJson(url, {
-      headers: { authorization: `Bearer ${token}`, accept: "application/json" }
-    }, "Optional MobiControl version");
-    const value = findConfiguredValue(payload, config.api.serverVersionFields);
-    return value ? String(value) : null;
-  } catch (error) {
-    console.warn(`Optional MobiControl version lookup unavailable: ${error.message}`);
-    return null;
-  }
-}
 
 async function sourceResult(name, task) {
   try {
@@ -50,14 +33,12 @@ async function main() {
     "Device OS lifecycle",
     () => getOsLifecycleData(config, devices)
   );
-  const mobiControlVersion = await optionalMobiControlVersion(settings, token, config.api.serverInfoPath);
   const status = processData({
     devices,
     advisories: security.value,
     productLifecycle: lifecycle.value,
     osLifecycle: osLifecycleResult.value,
-    config,
-    mobiControlVersion
+    config
   });
   status.sources = {
     inventory: {

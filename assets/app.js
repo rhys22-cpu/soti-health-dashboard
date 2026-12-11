@@ -18,10 +18,12 @@ function element(tag, className, value) {
   return node;
 }
 
-function renderCounts(targetId, values, emptyMessage) {
+function renderCounts(targetId, values, emptyMessage, alphabetical = false) {
   const target = document.getElementById(targetId);
   target.replaceChildren();
-  const entries = Object.entries(values || {}).sort((a, b) => b[1] - a[1]);
+  const entries = Object.entries(values || {}).sort((a, b) => alphabetical
+    ? a[0].localeCompare(b[0], undefined, { numeric: true, sensitivity: "base" })
+    : b[1] - a[1]);
   if (!entries.length) {
     target.append(element("p", "empty-state", emptyMessage));
     return;
@@ -33,13 +35,20 @@ function renderCounts(targetId, values, emptyMessage) {
   });
 }
 
-function renderAdvisories(advisories) {
+function renderAdvisories(advisories, version, source) {
   const list = document.getElementById("advisory-list");
   list.replaceChildren();
   document.getElementById("advisory-count").textContent = String(advisories.length);
-  document.getElementById("advisory-pill").textContent = String(advisories.length);
+  const pill = document.getElementById("advisory-pill");
+  const scanComplete = source?.status === "ok";
+  pill.textContent = !scanComplete ? "Scan unavailable" : advisories.length ? `${advisories.length} active` : "No active threats";
+  pill.dataset.state = !scanComplete ? "unknown" : advisories.length ? "near-eol" : "supported";
+  if (!scanComplete) {
+    list.append(element("p", "empty-state", "Threat scan incomplete; check scan coverage."));
+    return;
+  }
   if (!advisories.length) {
-    list.append(element("p", "empty-state", "No advisories were found in the latest source scan."));
+    list.append(element("p", "empty-state", `No active threats relevant to MobiControl Server ${text(version)}.`));
     return;
   }
   advisories.slice(0, 25).forEach((item) => {
@@ -131,10 +140,14 @@ function render(status) {
   document.getElementById("mobicontrol-version").textContent = text(status.mobiControlVersion, "Not reported");
   document.getElementById("eol-count").textContent = Number(status.eolDeviceCount || 0).toLocaleString();
 
-  renderAdvisories(status.vulnerabilities || []);
+  renderAdvisories(
+    status.vulnerabilities || [],
+    status.mobiControlVersion,
+    status.sources?.securityNotifications
+  );
   renderProductLifecycle(status.productLifecycle || []);
   renderOsLifecycle(status.deviceOsLifecycle || []);
-  renderCounts("os-summary", status.deviceSummary, "No inventory data.");
+  renderCounts("os-summary", status.deviceSummary, "No inventory data.", true);
   renderCounts("manufacturer-summary", status.manufacturerSummary, "No inventory data.");
   renderCounts("model-summary", status.modelSummary, "No inventory data.");
 
