@@ -1,5 +1,10 @@
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const STATUS_URL = "status.json";
+const UNKNOWN_INVENTORY_VALUE = "Unknown / Unreported";
+
+const modelFilters = { osVersion: null, manufacturer: null, mode: "all", search: "" };
+let currentModelBreakdown = [];
+let modelDataAvailable = false;
 
 function text(value, fallback = "Not available") {
   return value === null || value === undefined || value === "" ? fallback : String(value);
@@ -16,23 +21,6 @@ function element(tag, className, value) {
   if (className) node.className = className;
   if (value !== undefined) node.textContent = value;
   return node;
-}
-
-function renderCounts(targetId, values, emptyMessage, alphabetical = false) {
-  const target = document.getElementById(targetId);
-  target.replaceChildren();
-  const entries = Object.entries(values || {}).sort((a, b) => alphabetical
-    ? a[0].localeCompare(b[0], undefined, { numeric: true, sensitivity: "base" })
-    : b[1] - a[1]);
-  if (!entries.length) {
-    target.append(element("p", "empty-state", emptyMessage));
-    return;
-  }
-  entries.slice(0, 12).forEach(([name, count]) => {
-    const row = element("div", "compact-row");
-    row.append(element("span", "", name), element("span", "", Number(count).toLocaleString()));
-    target.append(row);
-  });
 }
 
 function renderAdvisories(advisories, version, source) {
@@ -76,33 +64,6 @@ function renderAdvisories(advisories, version, source) {
   if (advisories.length > 25) list.append(element("p", "empty-state", `Showing 25 of ${advisories.length} advisories.`));
 }
 
-function renderAndroidSupport(items) {
-  const target = document.getElementById("android-platform-support");
-  target.replaceChildren();
-  if (!items.length) {
-    target.append(element("p", "empty-state", "No Android versions are out of date or due for end of support within the next year."));
-    return;
-  }
-  items.forEach((item) => {
-    const row = element("div", "lifecycle-row");
-    const header = element("div", "advisory-top");
-    header.append(element("span", "lifecycle-name", text(item.osVersion)));
-    const stateLabel = item.statusCode === "eol"
-      ? "End of Life"
-      : item.daysRemaining < 90
-        ? "Critical"
-        : item.daysRemaining < 180
-          ? "Near End of Life"
-          : "Due within 1 year";
-    const state = element("span", "status-tag", stateLabel);
-    state.dataset.state = item.statusCode === "eol" ? "eol" : item.daysRemaining < 90 ? "critical" : "near-eol";
-    header.append(state);
-    row.append(header);
-    row.append(element("div", "lifecycle-dates", `${Number(item.deviceCount).toLocaleString()} device(s) · End of support ${formatDate(item.endOfSupport)}`));
-    target.append(row);
-  });
-}
-
 function renderServiceHealth(health, source) {
   const target = document.getElementById("service-health");
   target.replaceChildren();
@@ -137,12 +98,52 @@ function renderServiceHealth(health, source) {
   });
 }
 
-function renderOsLifecycle(items) {
+function formatPercent(count, total) {
+  return total ? `${(count / total * 100).toFixed(1)}%` : "0.0%";
+}
+
+function completeOsLifecycle(items, total) {
+  const represented = items.reduce((sum, item) => sum + Number(item.deviceCount || 0), 0);
+  const missing = Math.max(0, total - represented);
+  return missing
+    ? [...items, {
+        osVersion: UNKNOWN_INVENTORY_VALUE,
+        deviceCount: missing,
+        status: UNKNOWN_INVENTORY_VALUE,
+        statusCode: "unknown",
+        endOfSupport: "TBC"
+      }]
+    : items;
+}
+
+function completeSummary(values, total) {
+  const summary = { ...(values || {}) };
+  const represented = Object.values(summary).reduce((sum, count) => sum + Number(count || 0), 0);
+  const missing = Math.max(0, total - represented);
+  if (missing) summary[UNKNOWN_INVENTORY_VALUE] = Number(summary[UNKNOWN_INVENTORY_VALUE] || 0) + missing;
+  return summary;
+}
+
+function deriveFleetLifecycleSummary(items) {
+  return items.reduce((summary, item) => {
+    const key = item.statusCode === "supported"
+      ? "supported"
+      : item.statusCode === "eol"
+        ? "eol"
+        : ["critical", "near-eol"].includes(item.statusCode)
+          ? "atRisk"
+          : "unknown";
+    summary[key] += Number(item.deviceCount || 0);
+    return summary;
+  }, { supported: 0, atRisk: 0, eol: 0, unknown: 0 });
+}
+
+function renderOsLifecycle(items, total) {
   const target = document.getElementById("os-lifecycle");
   target.replaceChildren();
   if (!items.length) {
     const cell = element("td", "empty-state", "No device OS lifecycle data available.");
-    cell.colSpan = 4;
+    cell.colSpan = 5;
     const row = document.createElement("tr");
     row.append(cell);
     target.append(row);
@@ -150,7 +151,18 @@ function renderOsLifecycle(items) {
   }
   items.forEach((item) => {
     const row = document.createElement("tr");
-    [item.osVersion, Number(item.deviceCount).toLocaleString()].forEach((value) => row.append(element("td", "", text(value))));
+    const osCell = document.createElement("td");
+    const osButton = element("button", "os-filter", text(item.osVersion));
+    osButton.type = "button";
+    osButton.setAttribute("aria-pressed", String(modelFilters.osVersion === item.osVersion));
+    osButton.title = `Filter models by ${item.osVersion}`;
+    osButton.addEventListener("click", () => {
+      modelFilters.osVersion = modelFilters.osVersion === item.osVersion ? null : item.osVersion;
+      refreshModelExplorer();
+      renderOsLifecycle(items, total);
+    });
+    osCell.append(osButton);
+    row.append(osCell, element("td", "", Number(item.deviceCount).toLocaleString()), element("td", "", formatPercent(item.deviceCount, total)));
     const stateCell = document.createElement("td");
     const state = element("span", "status-tag", text(item.status, "Unknown"));
     state.dataset.state = item.statusCode || "unknown";
@@ -158,8 +170,101 @@ function renderOsLifecycle(items) {
     row.append(stateCell, element("td", "", formatDate(item.endOfSupport)));
     target.append(row);
   });
-  const count = items.reduce((sum, item) => sum + Number(item.deviceCount || 0), 0);
-  document.getElementById("os-summary-pill").textContent = `${count.toLocaleString()} devices`;
+  document.getElementById("os-summary-pill").textContent = `${Number(total).toLocaleString()} devices`;
+}
+
+function renderFleetLifecycle(summary, total) {
+  const bar = document.getElementById("fleet-lifecycle-bar");
+  const legend = document.getElementById("fleet-lifecycle-legend");
+  bar.replaceChildren();
+  legend.replaceChildren();
+  const categories = [
+    ["supported", "Supported"],
+    ["atRisk", "Near / Critical"],
+    ["eol", "End of Life"],
+    ["unknown", "Unknown"]
+  ];
+  if (!total) {
+    bar.append(element("p", "empty-state", "Fleet lifecycle data is not available yet."));
+    return;
+  }
+  categories.forEach(([key, label]) => {
+    const count = Number(summary?.[key] || 0);
+    const segment = element("span", `bar-segment bar-${key}`);
+    segment.style.width = `${count / total * 100}%`;
+    segment.title = `${label}: ${count.toLocaleString()} (${formatPercent(count, total)})`;
+    segment.setAttribute("aria-hidden", "true");
+    if (count) bar.append(segment);
+
+    const item = element("span", "legend-item");
+    const dot = element("span", `legend-dot bar-${key}`);
+    dot.setAttribute("aria-hidden", "true");
+    item.append(dot, element("span", "", `${label}: ${count.toLocaleString()} (${formatPercent(count, total)})`));
+    legend.append(item);
+  });
+}
+
+function renderManufacturerBreakdown(values, total) {
+  const target = document.getElementById("manufacturer-breakdown");
+  target.replaceChildren();
+  const entries = Object.entries(values || {}).sort((left, right) => right[1] - left[1]);
+  if (!entries.length) {
+    target.append(element("p", "empty-state", "Manufacturer data is not available yet."));
+    return;
+  }
+  entries.forEach(([manufacturer, count]) => {
+    const button = element("button", "manufacturer-filter");
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(modelFilters.manufacturer === manufacturer));
+    const label = element("span", "manufacturer-label", manufacturer);
+    const value = element("span", "manufacturer-value", `${Number(count).toLocaleString()} · ${formatPercent(count, total)}`);
+    const track = element("span", "manufacturer-track");
+    const fill = element("span", "manufacturer-fill");
+    fill.style.width = `${Number(count) / total * 100}%`;
+    track.append(fill);
+    button.append(label, value, track);
+    button.addEventListener("click", () => {
+      modelFilters.manufacturer = modelFilters.manufacturer === manufacturer ? null : manufacturer;
+      refreshModelExplorer();
+      renderManufacturerBreakdown(values, total);
+    });
+    target.append(button);
+  });
+}
+
+function refreshModelExplorer() {
+  const target = document.getElementById("model-results");
+  const summary = document.getElementById("model-filter-summary");
+  const activeFilters = [
+    modelFilters.osVersion,
+    modelFilters.manufacturer
+  ].filter(Boolean);
+  summary.textContent = activeFilters.length ? `Filtered by ${activeFilters.join(" · ")}` : "All operating systems and manufacturers";
+
+  const search = modelFilters.search.trim().toLocaleLowerCase();
+  const items = currentModelBreakdown.filter((item) => (
+    (!modelFilters.osVersion || item.osVersion === modelFilters.osVersion)
+    && (!modelFilters.manufacturer || item.manufacturer === modelFilters.manufacturer)
+    && (modelFilters.mode !== "eol" || item.lifecycleStatusCode === "eol")
+    && (!search || item.model.toLocaleLowerCase().includes(search))
+  )).sort((left, right) => right.deviceCount - left.deviceCount || left.model.localeCompare(right.model));
+  target.replaceChildren();
+  if (!modelDataAvailable) {
+    target.append(element("p", "empty-state", "Model drill-down data will be available after the next inventory scan."));
+    return;
+  }
+  if (!items.length) {
+    target.append(element("p", "empty-state", "No device models match the selected filters."));
+    return;
+  }
+  items.forEach((item) => {
+    const row = element("div", "model-row");
+    const details = element("div", "model-details");
+    details.append(element("strong", "", item.model));
+    details.append(element("span", "", `${item.osVersion} · ${item.manufacturer}`));
+    row.append(details, element("span", "model-count", Number(item.deviceCount).toLocaleString()));
+    target.append(row);
+  });
 }
 
 function render(status) {
@@ -174,7 +279,16 @@ function render(status) {
   };
   const [title, detail] = labels[overall] || labels.unknown;
   document.getElementById("health-title").textContent = title;
-  document.getElementById("health-detail").textContent = status.overallSummary || detail;
+  const eolAndroidCount = (status.deviceOsLifecycle || [])
+    .filter((item) => item.statusCode === "eol" && /^Android\b/i.test(item.osVersion))
+    .reduce((sum, item) => sum + Number(item.deviceCount || 0), 0);
+  const noActiveThreats = !(status.vulnerabilities || []).length;
+  const healthSummary = noActiveThreats && eolAndroidCount
+    ? eolAndroidCount === 1
+      ? "1 device is running an End-of-Life Android version."
+      : `${eolAndroidCount.toLocaleString()} devices are running End-of-Life Android versions.`
+    : status.overallSummary || detail;
+  document.getElementById("health-detail").textContent = healthSummary;
   document.getElementById("last-checked").textContent = formatDate(status.lastChecked);
   document.getElementById("last-checked").dateTime = status.lastChecked || "";
   document.getElementById("device-count").textContent = Number(status.deviceCount || 0).toLocaleString();
@@ -186,12 +300,15 @@ function render(status) {
     status.mobiControlVersion,
     status.sources?.securityNotifications
   );
-  renderAndroidSupport(status.androidPlatformSupport || []);
   renderServiceHealth(status.serviceHealth, status.sources?.externalServices);
-  renderOsLifecycle(status.deviceOsLifecycle || []);
-  renderCounts("os-summary", status.deviceSummary, "No inventory data.", true);
-  renderCounts("manufacturer-summary", status.manufacturerSummary, "No inventory data.");
-  renderCounts("model-summary", status.modelSummary, "No inventory data.");
+  const totalDevices = Number(status.deviceCount || 0);
+  const osLifecycle = completeOsLifecycle(status.deviceOsLifecycle || [], totalDevices);
+  renderOsLifecycle(osLifecycle, totalDevices);
+  renderFleetLifecycle(status.fleetLifecycleSummary || deriveFleetLifecycleSummary(osLifecycle), totalDevices);
+  renderManufacturerBreakdown(completeSummary(status.manufacturerSummary, totalDevices), totalDevices);
+  currentModelBreakdown = status.modelBreakdown || [];
+  modelDataAvailable = Array.isArray(status.modelBreakdown);
+  refreshModelExplorer();
 
   const sources = Object.entries(status.sources || {});
   const sourceLabel = sources.length
@@ -205,6 +322,39 @@ function render(status) {
   const errorNode = document.getElementById("scan-error");
   errorNode.hidden = errors.length === 0;
   errorNode.textContent = errors.join(" · ");
+
+  const diagnostics = status.inventoryDiagnostics?.devices || [];
+  window.dashboardInventoryDiagnostics = diagnostics;
+  const diagnosticsActions = document.getElementById("scan-diagnostics-actions");
+  diagnosticsActions.hidden = diagnostics.length === 0;
+  const missingCount = diagnostics.reduce((count, item) => count + item.missingFields.length, 0);
+  document.getElementById("diagnostics-summary").textContent = `${diagnostics.length.toLocaleString()} device records have ${missingCount.toLocaleString()} missing attribute(s).`;
+}
+
+function csvCell(value) {
+  return `"${String(value ?? "").replaceAll('"', '""')}"`;
+}
+
+function downloadDiagnostics(format) {
+  const diagnostics = window.dashboardInventoryDiagnostics || [];
+  if (!diagnostics.length) return;
+  const content = format === "json"
+    ? JSON.stringify(diagnostics, null, 2)
+    : [
+        ["Device ID", "Device Name", "Missing Attributes"].map(csvCell).join(","),
+        ...diagnostics.map((item) => [
+          item.deviceId,
+          item.deviceName,
+          item.missingFields.join("; ")
+        ].map(csvCell).join(","))
+      ].join("\r\n");
+  const blob = new Blob([content], { type: format === "json" ? "application/json" : "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `soti-missing-inventory-attributes.${format}`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 async function loadStatus() {
@@ -219,6 +369,33 @@ async function loadStatus() {
     document.getElementById("source-status").textContent = "Could not load status.json.";
   }
 }
+
+document.querySelectorAll("[data-model-filter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    modelFilters.mode = button.dataset.modelFilter;
+    document.querySelectorAll("[data-model-filter]").forEach((filterButton) => {
+      const selected = filterButton === button;
+      filterButton.classList.toggle("is-selected", selected);
+      filterButton.setAttribute("aria-pressed", String(selected));
+    });
+    refreshModelExplorer();
+  });
+});
+document.getElementById("model-search").addEventListener("input", (event) => {
+  modelFilters.search = event.target.value;
+  refreshModelExplorer();
+});
+document.getElementById("clear-model-filters").addEventListener("click", () => {
+  modelFilters.osVersion = null;
+  modelFilters.manufacturer = null;
+  modelFilters.mode = "all";
+  modelFilters.search = "";
+  document.getElementById("model-search").value = "";
+  document.querySelector('[data-model-filter="all"]').click();
+  refreshModelExplorer();
+});
+document.getElementById("download-diagnostics-csv").addEventListener("click", () => downloadDiagnostics("csv"));
+document.getElementById("download-diagnostics-json").addEventListener("click", () => downloadDiagnostics("json"));
 
 loadStatus();
 window.setInterval(loadStatus, REFRESH_INTERVAL_MS);
