@@ -1,8 +1,8 @@
 {
   "overallStatus": "red",
   "overallSummary": "10,642 devices are running End-of-Life Android versions.",
-  "lastChecked": "2026-12-14T11:02:26.317Z",
-  "deviceCount": 17452,
+  "lastChecked": "2026-12-14T11:41:22.815Z",
+  "deviceCount": 17455,
   "mobiControlVersion": "2025.1.5.1036",
   "vulnerabilities": [],
   "productLifecycle": [
@@ -131,7 +131,7 @@
     "Android 11": 5660,
     "Android 9": 1675,
     "Android 8.1": 823,
-    "Android 14": 6772,
+    "Android 14": 6775,
     "Android 10": 945,
     "Android 12": 90,
     "Android 13": 5,
@@ -141,14 +141,14 @@
   },
   "manufacturerSummary": {
     "Samsung": 4935,
-    "Zebra Technologies": 12502,
+    "Zebra Technologies": 12505,
     "Unknown / Unreported": 15
   },
   "modelSummary": {
     "SM-T580": 2240,
     "SM-T545": 2466,
     "SM-T505": 137,
-    "TC22": 6766,
+    "TC22": 6769,
     "SM-G525F": 6,
     "EC50": 4633,
     "TC51": 25,
@@ -221,11 +221,11 @@
     {
       "manufacturer": "Zebra Technologies",
       "model": "TC22",
-      "deviceCount": 6766,
+      "deviceCount": 6769,
       "osBreakdown": [
         {
           "osVersion": "Android 14",
-          "deviceCount": 6762,
+          "deviceCount": 6765,
           "lifecycleStatusCode": "supported"
         },
         {
@@ -404,7 +404,7 @@
     }
   ],
   "fleetLifecycleSummary": {
-    "supported": 6795,
+    "supported": 6798,
     "atRisk": 0,
     "eol": 10642,
     "unknown": 15
@@ -468,7 +468,7 @@
     },
     {
       "osVersion": "Android 14",
-      "deviceCount": 6772,
+      "deviceCount": 6775,
       "endOfSupport": "Oct 2026 (OEM Extended)",
       "status": "Active / Supported",
       "statusCode": "supported",
@@ -562,7 +562,7 @@
     "inventory": {
       "status": "partial",
       "error": null,
-      "deviceCount": 17452,
+      "deviceCount": 17455,
       "mappingWarnings": [
         "15 device(s) have no value for osVersion (matched OSVersion).",
         "15 device(s) have no value for agentVersion (matched AgentVersion).",
