@@ -16,41 +16,29 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Save previous status
+      - name: Download project sources
         run: |
-          if [ -f status.json ]; then
-            cp status.json "$RUNNER_TEMP/status-before.json"
-          else
-            echo "{}" > "$RUNNER_TEMP/status-before.json"
-          fi
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/main" \
+            --output "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" \
+            --directory "$GITHUB_WORKSPACE" --strip-components=1
+          cp status.json "$RUNNER_TEMP/status-before.json"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
 
       - name: Scan SOTI and build status
+        run: node scripts/buildStatus.js
         env:
           SOTI_URL: ${{ secrets.SOTI_URL }}
           SOTI_CLIENT_ID: ${{ secrets.SOTI_CLIENT_ID }}
           SOTI_CLIENT_SECRET: ${{ secrets.SOTI_CLIENT_SECRET }}
           SOTI_USERNAME: ${{ secrets.SOTI_USERNAME }}
           SOTI_PASSWORD: ${{ secrets.SOTI_PASSWORD }}
-        run: node scripts/buildStatus.js
 
       - name: Publish status.json
         env:
