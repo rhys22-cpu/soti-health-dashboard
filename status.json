@@ -1,7 +1,7 @@
 {
   "overallStatus": "red",
   "overallSummary": "10,621 devices are running End-of-Life Android versions.",
-  "lastChecked": "2026-12-18T15:09:32.100Z",
+  "lastChecked": "2026-12-18T15:20:56.299Z",
   "deviceCount": 17431,
   "mobiControlVersion": "2025.1.5.1036",
   "vulnerabilities": [],
