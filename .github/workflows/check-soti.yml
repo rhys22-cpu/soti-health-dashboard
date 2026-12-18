@@ -42,10 +42,11 @@ jobs:
 
       - name: Publish status.json
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PAGES_TRIGGER_TOKEN }}
         run: |
           if cmp --silent status.json "$RUNNER_TEMP/status-before.json"; then
             echo "status.json is unchanged."
           else
             node scripts/publishStatus.js
+            echo "Status updated. GitHub Pages deployment should trigger automatically."
           fi
