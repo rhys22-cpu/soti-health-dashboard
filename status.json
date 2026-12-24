@@ -1,8 +1,8 @@
 {
   "overallStatus": "red",
-  "overallSummary": "10,621 devices are running End-of-Life Android versions.",
-  "lastChecked": "2026-12-23T11:03:40.899Z",
-  "deviceCount": 17439,
+  "overallSummary": "10,616 devices are running End-of-Life Android versions.",
+  "lastChecked": "2026-12-24T11:04:57.008Z",
+  "deviceCount": 17437,
   "mobiControlVersion": "2025.1.5.1036",
   "vulnerabilities": [],
   "productLifecycle": [
@@ -64,48 +64,48 @@
   "androidPlatformSupport": [
     {
       "osVersion": "Android 7.0",
-      "deviceCount": 1443,
+      "deviceCount": 1442,
       "hasKnownOs": true,
       "endOfSupport": "2019-10-01",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -2640
+      "daysRemaining": -2641
     },
     {
       "osVersion": "Android 8.1",
-      "deviceCount": 811,
+      "deviceCount": 810,
       "hasKnownOs": true,
       "endOfSupport": "2021-01-10",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -2173
+      "daysRemaining": -2174
     },
     {
       "osVersion": "Android 9",
-      "deviceCount": 1671,
+      "deviceCount": 1669,
       "hasKnownOs": true,
       "endOfSupport": "2022-01-01",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1817
+      "daysRemaining": -1818
     },
     {
       "osVersion": "Android 10",
-      "deviceCount": 943,
+      "deviceCount": 946,
       "hasKnownOs": true,
       "endOfSupport": "2023-03-06",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1388
+      "daysRemaining": -1389
     },
     {
       "osVersion": "Android 11",
-      "deviceCount": 5663,
+      "deviceCount": 5659,
       "hasKnownOs": true,
       "endOfSupport": "2024-02-05",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1052
+      "daysRemaining": -1053
     },
     {
       "osVersion": "Android 12",
@@ -114,7 +114,7 @@
       "endOfSupport": "2025-03-03",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -660
+      "daysRemaining": -661
     },
     {
       "osVersion": "Android 13",
@@ -123,39 +123,39 @@
       "endOfSupport": "2026-02-02",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -324
+      "daysRemaining": -325
     }
   ],
   "deviceSummary": {
-    "Android 7.0": 1443,
-    "Android 11": 5663,
-    "Android 9": 1671,
-    "Android 8.1": 811,
-    "Android 14": 6780,
-    "Android 10": 943,
+    "Android 7.0": 1442,
+    "Android 11": 5659,
+    "Android 9": 1669,
+    "Android 8.1": 810,
+    "Android 14": 6782,
+    "Android 10": 946,
     "Android 12": 87,
-    "Unknown / Unreported": 15,
+    "Unknown / Unreported": 16,
     "Android 15": 6,
     "Android 16": 17,
     "Android 13": 3
   },
   "manufacturerSummary": {
-    "Samsung": 4936,
-    "Zebra Technologies": 12488,
-    "Unknown / Unreported": 15
+    "Samsung": 4929,
+    "Zebra Technologies": 12492,
+    "Unknown / Unreported": 16
   },
   "modelSummary": {
-    "SM-T580": 2240,
-    "SM-T545": 2472,
+    "SM-T580": 2238,
+    "SM-T545": 2467,
     "SM-T505": 137,
     "TC22": 6774,
     "EC50": 4629,
     "TC51": 12,
-    "Unknown / Unreported": 15,
-    "EC55": 157,
+    "Unknown / Unreported": 16,
+    "EC55": 158,
     "ET401": 3,
     "SM-A176B": 18,
-    "MC93": 906,
+    "MC93": 909,
     "SM-G525F": 1,
     "SM-T515": 68,
     "TC56": 2,
@@ -165,16 +165,16 @@
     {
       "manufacturer": "Samsung",
       "model": "SM-T580",
-      "deviceCount": 2240,
+      "deviceCount": 2238,
       "osBreakdown": [
         {
           "osVersion": "Android 7.0",
-          "deviceCount": 1443,
+          "deviceCount": 1442,
           "lifecycleStatusCode": "eol"
         },
         {
           "osVersion": "Android 8.1",
-          "deviceCount": 797,
+          "deviceCount": 796,
           "lifecycleStatusCode": "eol"
         }
       ]
@@ -182,16 +182,16 @@
     {
       "manufacturer": "Samsung",
       "model": "SM-T545",
-      "deviceCount": 2472,
+      "deviceCount": 2467,
       "osBreakdown": [
         {
           "osVersion": "Android 11",
-          "deviceCount": 787,
+          "deviceCount": 784,
           "lifecycleStatusCode": "eol"
         },
         {
           "osVersion": "Android 9",
-          "deviceCount": 1655,
+          "deviceCount": 1653,
           "lifecycleStatusCode": "eol"
         },
         {
@@ -247,12 +247,12 @@
       "osBreakdown": [
         {
           "osVersion": "Android 11",
-          "deviceCount": 4626,
+          "deviceCount": 4625,
           "lifecycleStatusCode": "eol"
         },
         {
           "osVersion": "Android 14",
-          "deviceCount": 3,
+          "deviceCount": 4,
           "lifecycleStatusCode": "supported"
         }
       ]
@@ -272,11 +272,11 @@
     {
       "manufacturer": "Unknown / Unreported",
       "model": "Unknown / Unreported",
-      "deviceCount": 15,
+      "deviceCount": 16,
       "osBreakdown": [
         {
           "osVersion": "Unknown / Unreported",
-          "deviceCount": 15,
+          "deviceCount": 16,
           "lifecycleStatusCode": "unknown"
         }
       ]
@@ -284,12 +284,17 @@
     {
       "manufacturer": "Zebra Technologies",
       "model": "EC55",
-      "deviceCount": 157,
+      "deviceCount": 158,
       "osBreakdown": [
         {
           "osVersion": "Android 11",
           "deviceCount": 157,
           "lifecycleStatusCode": "eol"
+        },
+        {
+          "osVersion": "Android 14",
+          "deviceCount": 1,
+          "lifecycleStatusCode": "supported"
         }
       ]
     },
@@ -325,11 +330,11 @@
     {
       "manufacturer": "Zebra Technologies",
       "model": "MC93",
-      "deviceCount": 906,
+      "deviceCount": 909,
       "osBreakdown": [
         {
           "osVersion": "Android 10",
-          "deviceCount": 904,
+          "deviceCount": 907,
           "lifecycleStatusCode": "eol"
         },
         {
@@ -399,51 +404,51 @@
     }
   ],
   "fleetLifecycleSummary": {
-    "supported": 6803,
+    "supported": 6805,
     "atRisk": 0,
-    "eol": 10621,
-    "unknown": 15
+    "eol": 10616,
+    "unknown": 16
   },
   "deviceOsLifecycle": [
     {
       "osVersion": "Android 7.0",
-      "deviceCount": 1443,
+      "deviceCount": 1442,
       "endOfSupport": "2019-10-01",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -2640
+      "daysRemaining": -2641
     },
     {
       "osVersion": "Android 8.1",
-      "deviceCount": 811,
+      "deviceCount": 810,
       "endOfSupport": "2021-01-10",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -2173
+      "daysRemaining": -2174
     },
     {
       "osVersion": "Android 9",
-      "deviceCount": 1671,
+      "deviceCount": 1669,
       "endOfSupport": "2022-01-01",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1817
+      "daysRemaining": -1818
     },
     {
       "osVersion": "Android 10",
-      "deviceCount": 943,
+      "deviceCount": 946,
       "endOfSupport": "2023-03-06",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1388
+      "daysRemaining": -1389
     },
     {
       "osVersion": "Android 11",
-      "deviceCount": 5663,
+      "deviceCount": 5659,
       "endOfSupport": "2024-02-05",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1052
+      "daysRemaining": -1053
     },
     {
       "osVersion": "Android 12",
@@ -451,7 +456,7 @@
       "endOfSupport": "2025-03-03",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -660
+      "daysRemaining": -661
     },
     {
       "osVersion": "Android 13",
@@ -459,11 +464,11 @@
       "endOfSupport": "2026-02-02",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -324
+      "daysRemaining": -325
     },
     {
       "osVersion": "Android 14",
-      "deviceCount": 6780,
+      "deviceCount": 6782,
       "endOfSupport": "Oct 2026 (OEM Extended)",
       "status": "Active / Supported",
       "statusCode": "supported",
@@ -487,7 +492,7 @@
     },
     {
       "osVersion": "Unknown / Unreported",
-      "deviceCount": 15,
+      "deviceCount": 16,
       "endOfSupport": "TBC",
       "status": "Unknown / Unreported",
       "statusCode": "unknown",
@@ -497,43 +502,43 @@
   "eolDevices": [
     {
       "osVersion": "Android 7.0",
-      "deviceCount": 1443,
+      "deviceCount": 1442,
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2019-10-01",
-      "daysRemaining": -2640
+      "daysRemaining": -2641
     },
     {
       "osVersion": "Android 8.1",
-      "deviceCount": 811,
+      "deviceCount": 810,
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2021-01-10",
-      "daysRemaining": -2173
+      "daysRemaining": -2174
     },
     {
       "osVersion": "Android 9",
-      "deviceCount": 1671,
+      "deviceCount": 1669,
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2022-01-01",
-      "daysRemaining": -1817
+      "daysRemaining": -1818
     },
     {
       "osVersion": "Android 10",
-      "deviceCount": 943,
+      "deviceCount": 946,
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2023-03-06",
-      "daysRemaining": -1388
+      "daysRemaining": -1389
     },
     {
       "osVersion": "Android 11",
-      "deviceCount": 5663,
+      "deviceCount": 5659,
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2024-02-05",
-      "daysRemaining": -1052
+      "daysRemaining": -1053
     },
     {
       "osVersion": "Android 12",
@@ -541,7 +546,7 @@
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2025-03-03",
-      "daysRemaining": -660
+      "daysRemaining": -661
     },
     {
       "osVersion": "Android 13",
@@ -549,20 +554,20 @@
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2026-02-02",
-      "daysRemaining": -324
+      "daysRemaining": -325
     }
   ],
-  "eolDeviceCount": 10621,
+  "eolDeviceCount": 10616,
   "sources": {
     "inventory": {
       "status": "partial",
       "error": null,
-      "deviceCount": 17439,
+      "deviceCount": 17437,
       "mappingWarnings": [
-        "15 device(s) have no value for osVersion (matched OSVersion).",
-        "15 device(s) have no value for agentVersion (matched AgentVersion).",
-        "15 device(s) have no value for manufacturer (matched Manufacturer).",
-        "15 device(s) have no value for model (matched Model)."
+        "16 device(s) have no value for osVersion (matched OSVersion).",
+        "16 device(s) have no value for agentVersion (matched AgentVersion).",
+        "16 device(s) have no value for manufacturer (matched Manufacturer).",
+        "16 device(s) have no value for model (matched Model)."
       ]
     },
     "securityNotifications": {
@@ -584,15 +589,25 @@
   },
   "inventoryDiagnostics": {
     "missingAttributeCounts": {
-      "osVersion": 15,
-      "agentVersion": 15,
-      "manufacturer": 15,
-      "model": 15
+      "osVersion": 16,
+      "agentVersion": 16,
+      "manufacturer": 16,
+      "model": 16
     },
     "devices": [
       {
         "deviceId": "f375db664e6b050190b603ce1056861e",
         "deviceName": "EC50 - 24306524204444",
+        "missingFields": [
+          "osVersion",
+          "agentVersion",
+          "manufacturer",
+          "model"
+        ]
+      },
+      {
+        "deviceId": "f375db664e6b05016ba28df8e800d38c",
+        "deviceName": "EC55 - 22343522502193",
         "missingFields": [
           "osVersion",
           "agentVersion",
