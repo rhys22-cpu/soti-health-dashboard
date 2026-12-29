@@ -1,7 +1,7 @@
 {
   "overallStatus": "red",
-  "overallSummary": "10,575 devices are running End-of-Life Android versions.",
-  "lastChecked": "2026-12-28T12:40:45.826Z",
+  "overallSummary": "10,576 devices are running End-of-Life Android versions.",
+  "lastChecked": "2026-12-29T11:51:12.721Z",
   "deviceCount": 17395,
   "mobiControlVersion": "2025.1.5.1036",
   "vulnerabilities": [],
@@ -69,7 +69,7 @@
       "endOfSupport": "2019-10-01",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -2645
+      "daysRemaining": -2646
     },
     {
       "osVersion": "Android 8.1",
@@ -78,7 +78,7 @@
       "endOfSupport": "2021-01-10",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -2178
+      "daysRemaining": -2179
     },
     {
       "osVersion": "Android 9",
@@ -87,7 +87,7 @@
       "endOfSupport": "2022-01-01",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1822
+      "daysRemaining": -1823
     },
     {
       "osVersion": "Android 10",
@@ -96,16 +96,16 @@
       "endOfSupport": "2023-03-06",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1393
+      "daysRemaining": -1394
     },
     {
       "osVersion": "Android 11",
-      "deviceCount": 5644,
+      "deviceCount": 5645,
       "hasKnownOs": true,
       "endOfSupport": "2024-02-05",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1057
+      "daysRemaining": -1058
     },
     {
       "osVersion": "Android 12",
@@ -114,7 +114,7 @@
       "endOfSupport": "2025-03-03",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -665
+      "daysRemaining": -666
     },
     {
       "osVersion": "Android 13",
@@ -123,15 +123,15 @@
       "endOfSupport": "2026-02-02",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -329
+      "daysRemaining": -330
     }
   ],
   "deviceSummary": {
     "Android 7.0": 1442,
-    "Android 11": 5644,
+    "Android 11": 5645,
     "Android 9": 1645,
     "Android 8.1": 810,
-    "Android 14": 6781,
+    "Android 14": 6780,
     "Android 10": 944,
     "Android 12": 87,
     "Unknown / Unreported": 16,
@@ -140,16 +140,16 @@
     "Android 13": 3
   },
   "manufacturerSummary": {
-    "Samsung": 4887,
-    "Zebra Technologies": 12492,
+    "Samsung": 4886,
+    "Zebra Technologies": 12493,
     "Unknown / Unreported": 16
   },
   "modelSummary": {
     "SM-T580": 2238,
     "SM-T545": 2425,
-    "SM-T505": 137,
-    "TC22": 6774,
-    "EC50": 4629,
+    "SM-T505": 136,
+    "TC22": 6773,
+    "EC50": 4631,
     "TC51": 12,
     "Unknown / Unreported": 16,
     "EC55": 158,
@@ -204,11 +204,11 @@
     {
       "manufacturer": "Samsung",
       "model": "SM-T505",
-      "deviceCount": 137,
+      "deviceCount": 136,
       "osBreakdown": [
         {
           "osVersion": "Android 11",
-          "deviceCount": 50,
+          "deviceCount": 49,
           "lifecycleStatusCode": "eol"
         },
         {
@@ -221,11 +221,11 @@
     {
       "manufacturer": "Zebra Technologies",
       "model": "TC22",
-      "deviceCount": 6774,
+      "deviceCount": 6773,
       "osBreakdown": [
         {
           "osVersion": "Android 14",
-          "deviceCount": 6770,
+          "deviceCount": 6769,
           "lifecycleStatusCode": "supported"
         },
         {
@@ -243,11 +243,11 @@
     {
       "manufacturer": "Zebra Technologies",
       "model": "EC50",
-      "deviceCount": 4629,
+      "deviceCount": 4631,
       "osBreakdown": [
         {
           "osVersion": "Android 11",
-          "deviceCount": 4626,
+          "deviceCount": 4628,
           "lifecycleStatusCode": "eol"
         },
         {
@@ -404,9 +404,9 @@
     }
   ],
   "fleetLifecycleSummary": {
-    "supported": 6804,
+    "supported": 6803,
     "atRisk": 0,
-    "eol": 10575,
+    "eol": 10576,
     "unknown": 16
   },
   "deviceOsLifecycle": [
@@ -416,7 +416,7 @@
       "endOfSupport": "2019-10-01",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -2645
+      "daysRemaining": -2646
     },
     {
       "osVersion": "Android 8.1",
@@ -424,7 +424,7 @@
       "endOfSupport": "2021-01-10",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -2178
+      "daysRemaining": -2179
     },
     {
       "osVersion": "Android 9",
@@ -432,7 +432,7 @@
       "endOfSupport": "2022-01-01",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1822
+      "daysRemaining": -1823
     },
     {
       "osVersion": "Android 10",
@@ -440,15 +440,15 @@
       "endOfSupport": "2023-03-06",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1393
+      "daysRemaining": -1394
     },
     {
       "osVersion": "Android 11",
-      "deviceCount": 5644,
+      "deviceCount": 5645,
       "endOfSupport": "2024-02-05",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -1057
+      "daysRemaining": -1058
     },
     {
       "osVersion": "Android 12",
@@ -456,7 +456,7 @@
       "endOfSupport": "2025-03-03",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -665
+      "daysRemaining": -666
     },
     {
       "osVersion": "Android 13",
@@ -464,11 +464,11 @@
       "endOfSupport": "2026-02-02",
       "status": "End of Life",
       "statusCode": "eol",
-      "daysRemaining": -329
+      "daysRemaining": -330
     },
     {
       "osVersion": "Android 14",
-      "deviceCount": 6781,
+      "deviceCount": 6780,
       "endOfSupport": "Oct 2026 (OEM Extended)",
       "status": "Active / Supported",
       "statusCode": "supported",
@@ -506,7 +506,7 @@
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2019-10-01",
-      "daysRemaining": -2645
+      "daysRemaining": -2646
     },
     {
       "osVersion": "Android 8.1",
@@ -514,7 +514,7 @@
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2021-01-10",
-      "daysRemaining": -2178
+      "daysRemaining": -2179
     },
     {
       "osVersion": "Android 9",
@@ -522,7 +522,7 @@
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2022-01-01",
-      "daysRemaining": -1822
+      "daysRemaining": -1823
     },
     {
       "osVersion": "Android 10",
@@ -530,15 +530,15 @@
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2023-03-06",
-      "daysRemaining": -1393
+      "daysRemaining": -1394
     },
     {
       "osVersion": "Android 11",
-      "deviceCount": 5644,
+      "deviceCount": 5645,
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2024-02-05",
-      "daysRemaining": -1057
+      "daysRemaining": -1058
     },
     {
       "osVersion": "Android 12",
@@ -546,7 +546,7 @@
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2025-03-03",
-      "daysRemaining": -665
+      "daysRemaining": -666
     },
     {
       "osVersion": "Android 13",
@@ -554,10 +554,10 @@
       "status": "End of Life",
       "statusCode": "eol",
       "endOfSupport": "2026-02-02",
-      "daysRemaining": -329
+      "daysRemaining": -330
     }
   ],
-  "eolDeviceCount": 10575,
+  "eolDeviceCount": 10576,
   "sources": {
     "inventory": {
       "status": "partial",
